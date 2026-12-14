@@ -1,0 +1,39 @@
+'use strict';
+// Keeps the page and its font on the phone, so the site opens with no network. Trip data is saved separately
+// by the page itself (IndexedDB), and only after a signed-in load. Google requests are never touched here.
+const CACHE = 'honeymoon-shell-/*VERSION*/';
+const SHELL = ['./', './/*FONT_URL*/'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((key) => key.startsWith('honeymoon-shell-') && key !== CACHE).map((key) => caches.delete(key))))
+    .then(() => self.clients.claim()));
+});
+
+// The page: try the network first (so updates show up), but fall back to the saved copy when offline or after 5 seconds.
+async function page(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await Promise.race([
+      fetch(request),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('slow network')), 5000)),
+    ]);
+    if (response.ok) await cache.put('./', response.clone());
+    return response;
+  } catch (error) {
+    const saved = await cache.match('./');
+    if (saved) return saved;
+    throw error;
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  if (request.mode === 'navigate') event.respondWith(page(request));
+  else event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
+});

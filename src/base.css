@@ -1,4 +1,4 @@
-@font-face{font-family:Huninn;src:url(data:font/ttf;base64,/*FONT_DATA*/) format("truetype");font-display:swap}
+@font-face{font-family:Huninn;src:url(/*FONT_URL*/) format("woff2");font-display:swap}
 :root{--paper:#FFFCF6;--ink:#3E3A39;--pink:#F2A497;--yellow:#F6D27A;--blue:#A8D3E6;--green:#B9DAA5;--light-blue:#e7f4f8;--light-pink:#fcedea;--light-green:#edf5e8;--light-yellow:#fff4d7;--muted:#635952;--line:3px solid var(--ink);--radius:24px;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-padding-top:8.5rem;scroll-behavior:smooth}
@@ -118,7 +118,7 @@ section{margin:0 0 2.6rem;scroll-margin-top:.65rem}
 .check-row{display:flex;align-items:center;gap:.61rem;min-height:44px;padding:.18rem 0;border-top:1px dashed #c4b4a4;cursor:pointer}
 .check-row input{accent-color:#47734d;width:20px;height:20px;flex:none;margin:0}
 .check-row:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
-details.check-card summary{cursor:pointer;min-height:42px}
+details.check-card summary{cursor:pointer;min-height:44px}
 details.check-card summary .progress{float:right}
 .packing-label{margin:.95rem 0 .6rem}
 footer{padding:.85rem 0 1.4rem;border-top:var(--line);display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;flex-wrap:wrap;font-size:.88rem}

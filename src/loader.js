@@ -1,7 +1,8 @@
 'use strict';
 // After an allow-listed Google sign-in, loads the trip from Google Drive ("蜜月" folder) and starts the site.
 // The published page contains no itinerary, names, flights or Drive links.
-async function loadTripFromDrive() {
+// Each successful load is saved on this device (TripCache), so the next visit can open offline or without signing in.
+async function fetchTripFromDrive() {
   const config = window.SITE_CONFIG;
   GDrive.setStatus('正在尋找雲端硬碟資料夾…');
   const folder = await GDrive.resolveFolder([config.driveRoot, config.driveFolder]);
@@ -15,35 +16,7 @@ async function loadTripFromDrive() {
     child(config.privateFile) ? GDrive.downloadJson(child(config.privateFile).id) : null,
     child(config.newsFile) ? GDrive.downloadJson(child(config.newsFile).id) : { observed: '', cities: {} },
   ]);
-  const photosFolder = child(config.photosFolder);
-  const photoFiles = new Map((photosFolder ? await GDrive.listChildren(photosFolder.id) : []).map((file) => [file.name, file.id]));
-
-  // Downloads photos a few at a time and turns each "asset" file name into a local image URL.
-  const queue = [];
-  let running = 0;
-  const limit = (task) => new Promise((resolve, reject) => {
-    const run = () => { running++; task().then(resolve, reject).finally(() => { running--; queue.shift()?.(); }); };
-    if (running < 6) run(); else queue.push(run);
-  });
-  // A photo that cannot be loaded is skipped (and counted); it never blocks the itinerary.
-  const missing = [];
-  let loaded = 0;
-  const total = (trip.photos?.length || 0) + Object.keys(trip.products || {}).length + (trip.coverPhoto ? 1 : 0);
-  async function embedImage(entry) {
-    const { asset, ...metadata } = entry;
-    const id = photoFiles.get(asset);
-    let data = '';
-    if (!id) missing.push(asset + '（雲端硬碟「' + config.photosFolder + '」裡沒有這個檔案）');
-    else {
-      try { data = URL.createObjectURL(await limit(() => GDrive.downloadBlob(id))); }
-      catch (error) { missing.push(asset + '（' + error.message + '）'); }
-    }
-    GDrive.setStatus('正在載入照片 ' + ++loaded + ' / ' + total + '…');
-    return { ...metadata, data };
-  }
-  trip.photos = await Promise.all((trip.photos || []).map(embedImage));
-  trip.products = Object.fromEntries(await Promise.all(Object.entries(trip.products || {}).map(async ([key, value]) => [key, await embedImage(value)])));
-  if (trip.coverPhoto) trip.coverPhoto = await embedImage(trip.coverPhoto);
+  if (!trip.days?.length) throw new Error('「' + config.tripFile + '」裡沒有 days（逐日行程）。');
 
   // Same merge the old build did with data/private.local.json.
   trip.flightTickets ??= [];
@@ -56,9 +29,49 @@ async function loadTripFromDrive() {
     }
     for (const stay of trip.stays) Object.assign(stay, privateData.stays?.[stay.start]);
   }
-  trip.news = news;
-  if (!trip.days?.length) throw new Error('「' + config.tripFile + '」裡沒有 days（逐日行程）。');
+
+  // Downloads the photos a few at a time. A photo that cannot be loaded is skipped (and listed); it never blocks the itinerary.
+  const photosFolder = child(config.photosFolder);
+  const photoFiles = new Map((photosFolder ? await GDrive.listChildren(photosFolder.id) : []).map((file) => [file.name, file.id]));
+  const assets = [...new Set([...(trip.photos || []), ...Object.values(trip.products || {}), trip.coverPhoto].filter(Boolean).map((entry) => entry.asset))];
+  const photos = {};
+  const missing = [];
+  let loaded = 0;
+  let next = 0;
+  async function worker() {
+    while (next < assets.length) {
+      const asset = assets[next++];
+      const id = photoFiles.get(asset);
+      if (!id) missing.push(asset + '（雲端硬碟「' + config.photosFolder + '」裡沒有這個檔案）');
+      else {
+        try {
+          const blob = await GDrive.downloadBlob(id);
+          photos[asset] = { type: blob.type, bytes: await blob.arrayBuffer() };
+        } catch (error) {
+          missing.push(asset + '（' + error.message + '）');
+        }
+      }
+      GDrive.setStatus('正在載入照片 ' + ++loaded + ' / ' + assets.length + '…');
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
   if (missing.length) console.warn('Photos not loaded:', missing);
+  return { savedAt: new Date().toISOString(), trip, news, photos };
+}
+
+// Turns a saved entry (from Drive or from this device) into the trip the page renders: each "asset" becomes a local image URL.
+function prepareTrip(entry) {
+  const trip = structuredClone(entry.trip);
+  let missing = 0;
+  const image = ({ asset, ...metadata }) => {
+    const photo = entry.photos[asset];
+    if (!photo) missing++;
+    return { ...metadata, data: photo ? URL.createObjectURL(new Blob([photo.bytes], { type: photo.type })) : '' };
+  };
+  trip.photos = (trip.photos || []).map(image);
+  trip.products = Object.fromEntries(Object.entries(trip.products || {}).map(([key, value]) => [key, image(value)]));
+  if (trip.coverPhoto) trip.coverPhoto = image(trip.coverPhoto);
+  trip.news = entry.news || { observed: '', cities: {} };
   return { trip, missing };
 }
 
@@ -103,16 +116,78 @@ function renderSiteText(trip) {
   section.replaceChildren(head, grid);
 }
 
-GDrive.start('蜜月旅行', async () => {
-  const { trip, missing } = await loadTripFromDrive();
-  GDrive.setStatus('正在顯示行程…');
+function notice(className, text, buttonLabel, onClick) {
+  const box = document.createElement('div');
+  box.className = 'site-notice ' + className;
+  box.setAttribute('role', 'status');
+  const message = document.createElement('p');
+  message.textContent = text;
+  box.append(message);
+  if (buttonLabel) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'file';
+    button.textContent = buttonLabel;
+    button.addEventListener('click', onClick);
+    box.append(button);
+  }
+  document.getElementById('main').prepend(box);
+}
+
+const savedTime = (iso) => new Date(iso).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+let tripShown = false;
+// offline: undefined = fresh from Drive; null = saved copy because nobody is signed in; an Error = saved copy because Drive could not be reached.
+function showTrip(entry, offline) {
+  tripShown = true;
+  const { trip, missing } = prepareTrip(entry);
   renderSiteText(trip);
   startTrip(trip);
-  if (missing.length) {
-    const note = document.createElement('p');
-    note.className = 'fine';
-    note.setAttribute('role', 'status');
-    note.textContent = '有 ' + missing.length + ' 張照片沒有載入成功，其他內容不受影響。詳情請看瀏覽器主控台。';
-    document.getElementById('main').prepend(note);
+  if (missing) notice('fine', '有 ' + missing + ' 張照片沒載入，重新整理試試。');
+  if (offline !== undefined) {
+    const why = !offline ? '這支手機還沒登入' : offline.offline ? '現在沒有網路' : offline.slow ? '網路太慢' : '現在連不到雲端硬碟';
+    notice('offline-note', why + '，先顯示 ' + savedTime(entry.savedAt) + ' 存在這支手機的行程。', '登入更新', () => GDrive.showSignIn());
   }
-});
+}
+
+(async () => {
+  const saved = await TripCache.load();
+  GDrive.start('蜜月旅行', async () => {
+    const download = fetchTripFromDrive();
+    let entry;
+    if (saved) {
+      // With a saved copy, a slow network does not keep the trip from opening: after 15 seconds the saved copy is shown,
+      // and the download keeps going in the background so the next visit is up to date.
+      let timer;
+      const slow = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('slow network'), { slow: true })), 15000); });
+      try {
+        entry = await Promise.race([download, slow]);
+      } catch (error) {
+        if (error.slow) download.then((late) => TripCache.save(late)).catch(() => {});
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    } else entry = await download;
+    GDrive.setStatus('正在顯示行程…');
+    let stored = true;
+    try { await TripCache.save(entry); } catch (error) { stored = false; console.warn('Offline copy not saved:', error); }
+    showTrip(entry);
+    if (!stored) notice('fine', '這個瀏覽器沒辦法把行程存在手機裡，沒有網路時會打不開。');
+  }, {
+    fallback: saved ? async (problem) => {
+      if (tripShown) return false;
+      showTrip(saved, problem);
+      return true;
+    } : null,
+  });
+})();
+
+// 「登出／清除資料」 in the footer: forgets the sign-in, the saved trip and photos, and the saved booking code.
+async function signOutAndClear() {
+  if (!confirm('要登出，並清除這支手機裡的行程、照片和訂位代號嗎？')) return;
+  GDrive.signOut();
+  await TripCache.clear();
+  try { localStorage.removeItem(BOOKING_CODE_KEY); } catch { /* storage unavailable */ }
+  location.replace(location.pathname);
+}
