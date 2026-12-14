@@ -3,11 +3,13 @@
 // The published page contains no itinerary, names, flights or Drive links.
 async function loadTripFromDrive() {
   const config = window.SITE_CONFIG;
+  GDrive.setStatus('正在尋找雲端硬碟資料夾…');
   const folder = await GDrive.resolveFolder([config.driveRoot, config.driveFolder]);
   const children = await GDrive.listChildren(folder.id);
   const child = (name) => children.find((file) => file.name === name);
   const tripFile = child(config.tripFile);
   if (!tripFile) throw new Error('雲端硬碟「' + config.driveFolder + '」裡找不到「' + config.tripFile + '」。');
+  GDrive.setStatus('正在讀取行程資料…');
   const [trip, privateData, news] = await Promise.all([
     GDrive.downloadJson(tripFile.id),
     child(config.privateFile) ? GDrive.downloadJson(child(config.privateFile).id) : null,
@@ -23,10 +25,20 @@ async function loadTripFromDrive() {
     const run = () => { running++; task().then(resolve, reject).finally(() => { running--; queue.shift()?.(); }); };
     if (running < 6) run(); else queue.push(run);
   });
+  // A photo that cannot be loaded is skipped (and counted); it never blocks the itinerary.
+  const missing = [];
+  let loaded = 0;
+  const total = (trip.photos?.length || 0) + Object.keys(trip.products || {}).length + (trip.coverPhoto ? 1 : 0);
   async function embedImage(entry) {
     const { asset, ...metadata } = entry;
     const id = photoFiles.get(asset);
-    const data = id ? URL.createObjectURL(await limit(() => GDrive.downloadBlob(id))) : '';
+    let data = '';
+    if (!id) missing.push(asset + '（雲端硬碟「' + config.photosFolder + '」裡沒有這個檔案）');
+    else {
+      try { data = URL.createObjectURL(await limit(() => GDrive.downloadBlob(id))); }
+      catch (error) { missing.push(asset + '（' + error.message + '）'); }
+    }
+    GDrive.setStatus('正在載入照片 ' + ++loaded + ' / ' + total + '…');
     return { ...metadata, data };
   }
   trip.photos = await Promise.all((trip.photos || []).map(embedImage));
@@ -45,7 +57,9 @@ async function loadTripFromDrive() {
     for (const stay of trip.stays) Object.assign(stay, privateData.stays?.[stay.start]);
   }
   trip.news = news;
-  return trip;
+  if (!trip.days?.length) throw new Error('「' + config.tripFile + '」裡沒有 days（逐日行程）。');
+  if (missing.length) console.warn('Photos not loaded:', missing);
+  return { trip, missing };
 }
 
 function renderSiteText(trip) {
@@ -90,7 +104,15 @@ function renderSiteText(trip) {
 }
 
 GDrive.start('蜜月旅行', async () => {
-  const trip = await loadTripFromDrive();
+  const { trip, missing } = await loadTripFromDrive();
+  GDrive.setStatus('正在顯示行程…');
   renderSiteText(trip);
   startTrip(trip);
+  if (missing.length) {
+    const note = document.createElement('p');
+    note.className = 'fine';
+    note.setAttribute('role', 'status');
+    note.textContent = '有 ' + missing.length + ' 張照片沒有載入成功，其他內容不受影響。詳情請看瀏覽器主控台。';
+    document.getElementById('main').prepend(note);
+  }
 });
