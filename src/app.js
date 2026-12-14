@@ -268,10 +268,19 @@ function photoDetails(photo) {
   }
   return item;
 }
-const coverPhoto=trip.coverPhoto || trip.photos[5];
+// Their own photos (from Drive, optional) replace the stock cover photo and the cartoon; without them nothing changes.
+const ownCover=trip.couple?.cover?.data ? trip.couple.cover : null;
+const coverPhoto=ownCover || trip.coverPhoto || trip.photos[5];
 $('cover-photo').src=coverPhoto.data;
-$('cover-photo').alt=coverPhoto.title;
-if(coverPhoto.source) {
+$('cover-photo').alt=ownCover ? '我們的合照' : coverPhoto.title;
+if(trip.couple?.avatar?.data) {
+  const avatar=add('img',null,'couple-avatar');
+  avatar.src=trip.couple.avatar.data;
+  avatar.alt='我們';
+  avatar.width=avatar.height=320;
+  $('cover').querySelector('.wedding-art')?.replaceWith(avatar);
+}
+if(!ownCover && coverPhoto.source) {
   $('cover-credit').replaceWith(photoCredit(coverPhoto));
   const attribution=photoDetails(coverPhoto);
   attribution.classList.add('cover-attribution');

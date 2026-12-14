@@ -16,4 +16,7 @@ window.SITE_CONFIG = {
   privateFile: '私人資料.json',
   newsFile: '新聞快照.json',
   photosFolder: '照片',
+  // Optional: the couple's own photos, looked up by name inside the photos folder. Missing files keep the old cover.
+  coupleCover: '封面合照.webp',
+  coupleAvatar: '合照頭像.webp',
 };

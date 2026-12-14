@@ -33,7 +33,12 @@ async function fetchTripFromDrive() {
   // Downloads the photos a few at a time. A photo that cannot be loaded is skipped (and listed); it never blocks the itinerary.
   const photosFolder = child(config.photosFolder);
   const photoFiles = new Map((photosFolder ? await GDrive.listChildren(photosFolder.id) : []).map((file) => [file.name, file.id]));
-  const assets = [...new Set([...(trip.photos || []), ...Object.values(trip.products || {}), trip.coverPhoto].filter(Boolean).map((entry) => entry.asset))];
+  // The couple's own photos (cover + round avatar) are optional: found by file name in the photos folder, no 行程.json entry needed.
+  const couple = {};
+  if (photoFiles.has(config.coupleCover)) couple.cover = { asset: config.coupleCover, title: '我們的合照' };
+  if (photoFiles.has(config.coupleAvatar)) couple.avatar = { asset: config.coupleAvatar, title: '我們' };
+  if (Object.keys(couple).length) trip.couple = couple;
+  const assets = [...new Set([...(trip.photos || []), ...Object.values(trip.products || {}), trip.coverPhoto, ...Object.values(couple)].filter(Boolean).map((entry) => entry.asset))];
   const photos = {};
   const missing = [];
   let loaded = 0;
@@ -71,6 +76,7 @@ function prepareTrip(entry) {
   trip.photos = (trip.photos || []).map(image);
   trip.products = Object.fromEntries(Object.entries(trip.products || {}).map(([key, value]) => [key, image(value)]));
   if (trip.coverPhoto) trip.coverPhoto = image(trip.coverPhoto);
+  if (trip.couple) trip.couple = Object.fromEntries(Object.entries(trip.couple).map(([key, value]) => [key, image(value)]));
   trip.news = entry.news || { observed: '', cities: {} };
   return { trip, missing };
 }
