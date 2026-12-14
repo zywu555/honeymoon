@@ -1,12 +1,11 @@
 /* P&M mobile-first edition */
 :root{--round:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;--serif:var(--round);--muted:#625a71;--pink:#e9dbf7;--blue:#dceefa;--yellow:#ffedb2;--light-blue:#e8f3fb;--paper:#fffbef;--card:#fffdf7;--ink:#36334a;--wine:#554475;--green:#dfedf9;--line:1px solid #d9d2e7;--light-yellow:#fff1c5;--light-pink:#f1e5f9;--light-green:#e3f0fa}
-body{background:radial-gradient(ellipse at 10% 0%,#f0e3f8 0,transparent 25rem),radial-gradient(ellipse at 94% 28rem,#dbeefa 0,transparent 33rem),#fffbef}
 .site-header{background:#fffaf2f7}
 .wordmark{font-size:.93rem}
 .mast nav a{padding:.52rem .34rem;white-space:nowrap}
 .date-dock{margin:0 0 .85rem;padding:.55rem .65rem .5rem;border:var(--line);background:#fffbf2;border-radius:13px}
 .date-caption{color:#534868;font-weight:bold}
-.cover.wedding-cover{display:grid;grid-template-columns:minmax(0,1fr);gap:.88rem;min-height:0;align-items:start;padding:1.08rem;margin:0 0 1.6rem;color:var(--ink);background:linear-gradient(145deg,#fff7db 4%,#fff9ec 41%,#ede7f9 100%);border:1px solid #ddd5ea;border-radius:24px}
+.cover.wedding-cover{display:grid;grid-template-columns:minmax(0,1fr);gap:.88rem;min-height:0;align-items:start;padding:1.08rem;margin:0 0 1.6rem;color:var(--ink);border:1px solid #ddd5ea;border-radius:24px}
 .cover.wedding-cover figcaption{padding:.15rem 0 0;min-width:0;position:relative;z-index:1}
 .cover.wedding-cover h1{font-family:var(--round);font-size:clamp(2.15rem,8vw,4.8rem);letter-spacing:.015em;line-height:1.05;margin:.55rem 0 .65rem;color:var(--wine);text-shadow:none}
 .cover h1 span{display:block}
@@ -95,8 +94,21 @@ body{background:radial-gradient(ellipse at 10% 0%,#f0e3f8 0,transparent 25rem),r
 
 /* Palette reference: eggshell, cool gray, pale lime and macaron lavender. */
 :root{--paper:#fbf8ee;--card:#fffdf6;--ink:#363344;--wine:#544675;--line:1px solid #d8d0e0;--yellow:#faf4d3;--light-yellow:#faffd8;--pink:#d8d4f2;--action-border:#b6a77a}
-body{background:linear-gradient(130deg,#d8d4f2 0%,#f5eff9 43%,#faffd8 100%);background-attachment:fixed}
-.cover.wedding-cover{background:linear-gradient(145deg,#faf4d3,#fff9e8 46%,#d8d4f2)}
+/* 歐洲雪夜 (European snowy night): misty blue to cold white page, a deeper misty-blue cover,
+   slow faint snow behind the content and a thin pale-gold light string on the cover's top edge.
+   Snow and twinkle only animate transform/opacity; under reduced motion they stay still. */
+body{background:linear-gradient(180deg,#c7d5e5 0%,#d9e3ee 28%,#ebf0f6 62%,#f8fafc 100%) fixed}
+body::before,body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;background-repeat:repeat;will-change:transform}
+body::before{top:-300px;background-image:radial-gradient(circle at 28px 34px,rgba(255,255,255,.9) 0 1.6px,transparent 2.6px),radial-gradient(circle at 152px 88px,rgba(255,255,255,.8) 0 1.3px,transparent 2.3px),radial-gradient(circle at 246px 18px,rgba(255,255,255,.85) 0 1.8px,transparent 2.8px),radial-gradient(circle at 92px 170px,rgba(255,255,255,.8) 0 1.4px,transparent 2.4px),radial-gradient(circle at 208px 214px,rgba(255,255,255,.9) 0 1.6px,transparent 2.6px),radial-gradient(circle at 40px 262px,rgba(255,255,255,.75) 0 1.2px,transparent 2.2px),radial-gradient(circle at 276px 150px,rgba(255,255,255,.7) 0 1.2px,transparent 2.2px);background-size:300px 300px;animation:snowfall 48s linear infinite}
+body::after{top:-240px;background-image:radial-gradient(circle at 60px 30px,rgba(255,255,255,.6) 0 1px,transparent 2px),radial-gradient(circle at 170px 70px,rgba(255,255,255,.55) 0 0.8px,transparent 1.8px),radial-gradient(circle at 20px 140px,rgba(255,255,255,.55) 0 0.9px,transparent 1.9px),radial-gradient(circle at 120px 190px,rgba(255,255,255,.5) 0 0.8px,transparent 1.8px),radial-gradient(circle at 210px 150px,rgba(255,255,255,.6) 0 1px,transparent 2px);background-size:240px 240px;animation:snowfall-far 64s linear infinite}
+@keyframes snowfall{to{transform:translate3d(0,300px,0)}}
+@keyframes snowfall-far{to{transform:translate3d(0,240px,0)}}
+.cover.wedding-cover{background:linear-gradient(165deg,#bccbde 0%,#ccd8e7 42%,#e3eaf3 100%);border-color:#bfcbdc}
+.cover.wedding-cover::before,.cover.wedding-cover::after{content:"";position:absolute;left:0;right:0;top:0;height:18px;z-index:0;pointer-events:none;background-repeat:repeat-x}
+.cover.wedding-cover::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18'%3E%3Cpath d='M0 2Q32 16 64 2' fill='none' stroke='%23b3a275' stroke-opacity='.75' stroke-width='.8'/%3E%3Cg fill='%23f4dc9a'%3E%3Ccircle cx='16' cy='9.6' r='1.9'/%3E%3Ccircle cx='32' cy='11.3' r='1.9'/%3E%3Ccircle cx='48' cy='9.6' r='1.9'/%3E%3C/g%3E%3Cg fill='%23fff3cf' fill-opacity='.35'%3E%3Ccircle cx='16' cy='9.6' r='3.6'/%3E%3Ccircle cx='32' cy='11.3' r='3.6'/%3E%3Ccircle cx='48' cy='9.6' r='3.6'/%3E%3C/g%3E%3C/svg%3E")}
+.cover.wedding-cover::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='18'%3E%3Cg fill='%23ffeeb8'%3E%3Ccircle cx='16' cy='9.6' r='4.6' fill-opacity='.45'/%3E%3Ccircle cx='48' cy='9.6' r='4.6' fill-opacity='.45'/%3E%3Ccircle cx='96' cy='11.3' r='4.6' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E");opacity:.3;animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.95}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.cover.wedding-cover::after{animation:none;transform:none}.cover.wedding-cover::after{opacity:.6}}
 .site-header,.date-dock{background:#fffdf1f5}
 .daily-control a,.file,.cover.wedding-cover .cover-actions a{background:#faf4d3;border-color:var(--action-border);color:#463a32}
 .daily-control a:hover,.file:hover,.cover.wedding-cover .cover-actions a:hover{background:#f5edb8;border-color:#a39566}
