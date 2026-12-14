@@ -1,0 +1,201 @@
+/* P&M mobile-first edition */
+:root{--round:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;--serif:var(--round);--muted:#625a71;--pink:#e9dbf7;--blue:#dceefa;--yellow:#ffedb2;--light-blue:#e8f3fb;--paper:#fffbef;--card:#fffdf7;--ink:#36334a;--wine:#554475;--green:#dfedf9;--line:1px solid #d9d2e7;--light-yellow:#fff1c5;--light-pink:#f1e5f9;--light-green:#e3f0fa}
+body{background:radial-gradient(ellipse at 10% 0%,#f0e3f8 0,transparent 25rem),radial-gradient(ellipse at 94% 28rem,#dbeefa 0,transparent 33rem),#fffbef}
+.site-header{background:#fffaf2f7}
+.wordmark{font-size:.93rem}
+.mast nav a{padding:.52rem .34rem;white-space:nowrap}
+.mast nav #download{display:none}
+@media(max-width:700px){.desktop-link{display:none}}
+.date-dock{margin:0 0 .85rem;padding:.55rem .65rem .5rem;border:var(--line);background:#fffbf2;border-radius:13px}
+.date-caption{color:#534868;font-weight:bold}
+.date-list{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:.33rem;padding:.43rem 0 0}
+.date-list a{min-width:0;min-height:42px;white-space:normal;padding:.43rem .15rem}
+.date-list a small{display:block;font-size:.67rem}
+.cover.wedding-cover{display:grid;grid-template-columns:minmax(0,1fr);gap:.88rem;min-height:0;align-items:start;padding:1.08rem;margin:0 0 1.6rem;color:var(--ink);background:linear-gradient(145deg,#fff7db 4%,#fff9ec 41%,#ede7f9 100%);border:1px solid #ddd5ea;border-radius:24px}
+.cover.wedding-cover figcaption{padding:.15rem 0 0;min-width:0;position:relative;z-index:1}
+.cover.wedding-cover h1{font-family:var(--round);font-size:clamp(2.15rem,8vw,4.8rem);letter-spacing:.015em;line-height:1.05;margin:.55rem 0 .65rem;color:var(--wine);text-shadow:none}
+.cover h1 span{display:block}
+.cover h1 .monogram{margin:0 0 .13em;font-size:.94em;letter-spacing:-.04em}
+.cover.wedding-cover .latin{color:#51476a;font-family:var(--round);font-size:.69rem;letter-spacing:.10em}
+.cover.wedding-cover .subdate{color:#51476a;font-family:var(--round);font-size:.72rem;letter-spacing:.06em}
+.cover.wedding-cover .cover-actions{gap:.36rem .53rem;margin-top:.75rem}
+.cover.wedding-cover #countdown{background:#fff1be;border:1px solid #e5d69d;border-radius:9px;color:#514128;font-size:.80rem}
+.cover.wedding-cover .cover-actions a{border:1px solid #b8cee3;background:#e2f0fc;color:#334e72;border-radius:9px;font-size:.8rem;padding:.48rem .62rem}
+.cover.wedding-cover .cover-actions a:hover{background:#cfe5f6}
+.cover-image{border:1px solid #c8c6e5;border-radius:16px;overflow:hidden;background:#e2eef9;position:relative;box-shadow:0 5px 0 #dcd5ef}
+.cover-image img{position:static;inset:auto;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;object-position:center;z-index:auto}
+.wedding-art{width:clamp(83px,24vw,190px);position:absolute;top:.3rem;right:.55rem;z-index:0;filter:drop-shadow(0 5px 7px #62538624)}
+.cover-attribution{margin:-.87rem 0 1.35rem}
+.cover-shade{background:linear-gradient(0deg,#262039df,rgba(40,38,63,.34) 68%,transparent)}
+.wedding-sparkle{animation:glimmer 3.4s ease-in-out infinite alternate;transform-origin:center}
+@keyframes glimmer{from{opacity:.55}to{opacity:1}}
+.cover-credit{z-index:2}
+.cover:not(.daily-cover) .cover-credit{top:.4rem;right:.45rem}
+.daily-cover{min-height:225px;margin:0 0 .54rem;border:1px solid #c2b7d8}
+.daily-cover figcaption{padding:1.1rem}
+.daily-title{font-size:clamp(1.75rem,6.6vw,3.5rem)}
+.daily-control{margin:0 0 .65rem}
+.today-weather{display:grid;gap:.15rem;background:#e3f0fa;border:var(--line);border-radius:11px;margin:.55rem 0 .65rem;padding:.52rem .72rem;color:#3d4163}
+.weather-strip-line{display:flex;flex-wrap:wrap;gap:.1rem .42rem;align-items:baseline;font-size:.83rem;line-height:1.45}
+.weather-strip-line strong{min-width:8.6ch}
+.weather-strip-line span{color:#444a71;font-weight:bold}
+.weather-strip-line .wx-icon{min-width:1.15em}
+.today-weather .file{min-height:0;padding:0;border:0;background:transparent}
+.travel-section{margin:0 0 1.65rem}
+.transit-deck{display:grid;gap:.48rem;margin-bottom:.95rem}
+.ticket-strip,.transit-routes,.transit-pass{padding:.7rem .8rem;min-width:0}
+.ticket-strip{background:#e7f1fb}
+.ticket-strip .links{display:flex;flex-wrap:wrap;gap:.34rem;margin-top:.35rem}
+.transit-routes summary,.transit-pass summary,.fold>summary{cursor:pointer;color:var(--wine);font-weight:700}
+.transit-routes summary,.transit-pass summary{padding:.15rem 0;min-height:36px}
+.ride{border-top:1px dashed #d8cbe9;padding:.52rem 0}
+.ride p{font-size:.88rem;margin:.2rem 0 .35rem}
+.ride .file{min-height:33px}
+.route-time{font-size:.77rem;color:#5c507c}
+.fold-stack{display:grid;gap:.5rem;margin-bottom:.9rem}
+.fold{padding:0 .72rem}
+.fold>summary{min-height:50px;padding:.66rem .15rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'＋';color:#69558c;font-size:1.1rem}
+.fold[open]>summary::after{content:'−'}
+.fold>section{margin:0;padding:.38rem 0 .7rem;border-top:var(--line)}
+.fold>section>.intro{margin:.18rem 0 .54rem}
+.fold>section>.intro h2{display:none}
+.fold>section .detail-card,.fold>section .check-card,.fold .live-card{background:#fffcf7}
+.spot-card .spot-date{color:var(--wine);font-size:.83rem;font-weight:700;margin-bottom:.18rem}
+.spot-card p{margin:.24rem 0}
+.spot-card .status{color:#4a613f;font-size:.84rem;font-weight:700}
+.crew-list{padding-left:1.2rem}
+.crew-list li{margin:.34rem 0}
+.live-grid.plain-live{grid-template-columns:1fr}
+.mobile-download{margin-top:.65rem}
+@media(min-width:600px){.today-weather{grid-template-columns:1fr 1fr}.transit-deck{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-strip{grid-column:1/-1}}
+@media(min-width:740px){
+ .mast nav #download{display:block}
+ .mast nav a{padding-inline:.58rem}
+ .cover.wedding-cover{grid-template-columns:minmax(0,.73fr) minmax(0,1fr);align-items:center;gap:1.35rem;padding:1.8rem 2.1rem 1.8rem 1.9rem;min-height:375px}
+ .cover.wedding-cover figcaption{padding:0 .35rem 0 0}
+ .wedding-art{width:clamp(86px,10vw,132px);right:auto;left:28%;top:.3rem;bottom:auto;z-index:0;pointer-events:none}
+ .cover-image{margin-bottom:.65rem}
+ .cover-image img{aspect-ratio:16 / 9}
+
+ .daily-cover{min-height:328px}
+ .daily-cover figcaption{padding:1.85rem}
+}
+
+.travel-section>.intro{display:flex;align-items:center;justify-content:space-between;gap:.35rem}
+.trip-jump{color:var(--wine);min-height:35px}
+.weather-strip-line{gap:.23rem}
+.weather-strip-line strong{min-width:0}
+.weather-strip-line .forecast{font-size:.80rem}
+@media(max-width:360px){.weather-strip-line small{font-size:.7rem}.weather-strip-line .forecast{font-size:.72rem}}
+
+.wordmark,.wordmark span,h1,h2,h3,.daily-title,.subdate,.stamp,.latin{font-family:var(--round)}
+.wordmark span{font-size:1.13em;font-weight:700;color:var(--wine)}
+.date-list a[aria-current=date]{background:#e9ddf7;border-color:#a689c6;color:#483760}
+.date-list a:hover,.daily-control a:hover{background:#e8f2fb}
+.summary-day:hover,.summary-day:focus-visible{background:#efe7fa}
+.detail-card h3,.dishes strong,.price{color:#514268}
+.event-time,.dish-mark{color:#665486}
+.file{border-color:#d5c8e4;background:#fffdf7}
+.flight-top{background:#e2effa}
+.flight:last-child .flight-top{background:#eee1f8}
+
+/* Palette reference: eggshell, cool gray, pale lime and macaron lavender. */
+:root{--paper:#fbf8ee;--card:#fffdf6;--ink:#363344;--wine:#544675;--line:1px solid #d8d0e0;--yellow:#faf4d3;--light-yellow:#faffd8;--pink:#d8d4f2;--action-border:#b6a77a}
+body{background:linear-gradient(130deg,#d8d4f2 0%,#f5eff9 43%,#faffd8 100%);background-attachment:fixed}
+.cover.wedding-cover{background:linear-gradient(145deg,#faf4d3,#fff9e8 46%,#d8d4f2)}
+.site-header,.date-dock{background:#fffdf1f5}
+.date-list{display:grid;gap:.4rem}
+.date-city{display:grid;grid-template-columns:5.3rem minmax(0,1fr);align-items:start;gap:.35rem;padding:.18rem 0}
+.date-city-name{padding-top:.38rem;color:var(--wine);font-size:.8rem;font-weight:700;line-height:1.3}
+.date-city-links{display:flex;flex-wrap:wrap;gap:.29rem}
+.date-list a{min-width:0;width:43px;flex:0 0 43px;min-height:42px;padding:.38rem .05rem}
+.date-list a small{font-size:.66rem}
+.date-list a,.daily-control a,.file,.cover.wedding-cover .cover-actions a{background:#faf4d3;border-color:var(--action-border);color:#463a32}
+.date-list a[aria-current=date]{background:#f5e9a9;border-color:#94814e;color:#3d332b;box-shadow:inset 0 -2px #c9b66f}
+.date-list a:hover,.daily-control a:hover,.file:hover,.cover.wedding-cover .cover-actions a:hover{background:#f5edb8;border-color:#a39566}
+.date-list a[aria-current=date]:hover{background:#f5e9a9}
+.today-weather{background:#edf4fb}
+.flight-ticket-links{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.44rem}
+.flight-ticket-links a{min-height:42px}
+.gift-row{grid-template-columns:42px minmax(0,1fr) auto;gap:.45rem;min-height:47px;border-top:1px dotted #d8d0e0;padding:.21rem 0}
+.gift-row .check-row{border:0}
+.product-thumb{display:block;width:42px;height:42px;border-radius:10px;flex:none}
+.market-product{display:flex;gap:.54rem;align-items:center;min-height:48px;padding:.18rem 0;border-top:1px dotted #d8d0e0}
+@media(min-width:740px){.date-city{grid-template-columns:6.5rem minmax(0,1fr)}.date-list a{width:56px;flex-basis:56px}}
+@media(max-width:360px){.date-city{grid-template-columns:4.5rem minmax(0,1fr)}.date-list a{width:41px;flex-basis:41px}}
+:root{--reference-gray:#96939b}
+.date-caption{border-bottom:1px solid var(--reference-gray);padding-bottom:.22rem}
+.file[data-kind]{background:#faf4d3}
+.file[data-kind]:hover{background:#f5edb8}
+.date-list{grid-template-columns:minmax(0,1fr)}
+
+.date-list{gap:0;padding-top:.36rem}
+.date-city{grid-template-columns:4.45rem minmax(0,1fr);align-items:center;gap:.35rem;padding:.4rem 0}
+
+.date-city-name{padding-top:0}
+.date-city-links{gap:.25rem}
+.date-list a{width:42px;flex-basis:42px;min-height:42px;padding:.26rem .06rem}
+#daily{scroll-margin-top:.25rem}
+@media(min-width:740px){.date-city{grid-template-columns:6.4rem minmax(0,1fr)}.date-list a{width:56px;flex-basis:56px}}
+.cover-upload{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin:-.65rem 0 .9rem}
+.cover-upload .fine{margin:0}
+
+.date-row{min-width:0}
+.date-row + .date-row{border-top:1px solid #e6deed}
+.date-row-pair{display:grid;grid-template-columns:2fr minmax(6.3rem,1fr);align-items:start;gap:.5rem .8rem;padding:.58rem 0}
+.date-row-pair + .date-row-pair{grid-template-columns:minmax(6.3rem,1fr) 2fr}
+.date-row-pair .date-city{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;gap:.32rem;padding:0}
+.date-row-pair .date-city + .date-city{padding-left:.65rem;border-left:1px solid #e6deed}
+.date-row-pair .date-city-links{gap:.26rem}
+.date-row-pair .date-city-name{padding:0}
+.date-row:not(.date-row-pair) .date-city{padding-block:.48rem}
+@media(min-width:740px){
+ .date-row-pair,.date-row-pair + .date-row-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem}
+ .date-row-pair .date-city + .date-city{padding-left:1.35rem}
+}
+
+.booking-credentials{border-top:var(--line);margin-top:.65rem;padding-top:.45rem}
+.booking-credentials summary{cursor:pointer;color:var(--wine);font-weight:700;padding:.15rem 0;min-height:34px}
+.booking-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:.36rem}
+.booking-field{display:flex;justify-content:space-between;gap:.3rem;align-items:center;padding:.28rem .45rem;border:var(--line);border-radius:7px;background:var(--card);min-width:0}
+.booking-field small{display:block;color:var(--muted);font-size:.74rem}
+.booking-value{user-select:all;font-size:.94rem;letter-spacing:.035em;overflow-wrap:anywhere}
+.booking-copy{min-height:36px;flex:none}
+.booking-person{border:var(--line);border-radius:8px;padding:.38rem .45rem;margin:0}
+.booking-person h4{margin:0 0 .2rem;color:var(--wine)}
+.booking-person .booking-field{border:0;padding-inline:0}
+.checkin-reminder{padding:.7rem .8rem;margin:.65rem 0 .85rem;border-color:#c5b47a;background:#fff4d4}
+.checkin-reminder h3{color:#514365;font-size:1.07rem}
+.checkin-time{font-weight:700;margin:.25rem 0}
+.checkin-state{display:inline-block;font-size:.86rem;border-radius:7px;padding:.12rem .37rem;background:#f4eadf}
+.checkin-reminder[data-state=open]{border-color:#87a780;background:#f2f8e6}
+.checkin-reminder[data-state=open] .checkin-state{background:#d9ebca;color:#374e2d}
+.checkin-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.43rem}
+@media(min-width:495px){.booking-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-fields>.booking-field{grid-column:1/-1}}
+
+.date-list a{width:37px;flex-basis:37px;min-height:35px;padding:.18rem .02rem;font-size:.71rem;line-height:1.22}
+.date-list a small{font-size:.6rem;line-height:1.16}
+.date-row-pair{gap:.36rem .66rem;padding:.45rem 0}
+.date-row:not(.date-row-pair) .date-city{padding-block:.34rem}
+@media(min-width:740px){.date-list a{width:46px;flex-basis:46px;min-height:39px;font-size:.76rem}}
+
+.gift-row{grid-template-columns:minmax(0,1fr) auto}
+.gift-row.has-product-photo{grid-template-columns:52px minmax(0,1fr) auto}
+.product-photo-button{width:52px;height:52px;padding:2px;border:var(--line);border-radius:9px;background:#fff;flex:none}
+.product-photo-button:hover{border-color:var(--wine)}
+.product-photo-button .product-thumb{width:100%;height:100%;border-radius:6px;object-fit:contain}
+.product-label,.product-note{display:block;margin-top:.16rem;color:#5a5165;font-size:.76rem;line-height:1.45}
+.market-product{min-height:56px}
+.product-dialog{width:min(460px,calc(100% - 2rem));padding:.8rem;border:var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.product-dialog::backdrop{background:#29223790}
+.product-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.product-dialog-header h3{font-size:1rem;margin:.1rem 0}
+.product-dialog-header form{flex:none}
+.product-dialog img{height:min(57dvh,390px);width:100%;object-fit:contain;background:white;border-radius:9px;margin:.65rem 0}
+
+.booking-field label{display:grid;gap:.18rem;min-width:0}
+.booking-field input{width:min(100%,9rem);border:var(--line);border-radius:5px;padding:.2rem;font:inherit}
+.booking-fields>div:has(>.booking-field){grid-column:1/-1}
+.booking-fields>form{grid-column:1/-1}

@@ -1,0 +1,38 @@
+# 蜜月旅行手帳（Google 雲端硬碟版）
+
+純靜態網頁，預計放在 GitHub Pages：https://zywu555.github.io/honeymoon/。建置出來的 `dist/index.html` 只有版面、樣式、字型和程式，**不含**行程、姓名、航班、照片或雲端硬碟連結。
+
+## 運作方式
+
+- 用 Google 帳號登入（Google Identity Services token 流程，權限是 `drive.readonly`）。網頁會比對受邀名單，名單存的是 email 的 SHA-256，見 `src/config.js`。
+- 登入後，從雲端硬碟「26 - 【AI 網站資料】/蜜月」讀取：
+  - `行程.json`：行程、住宿、航班（`flights`）、時間軸（`timeline`）、網站文字（`site`）、清單和商品。
+  - `私人資料.json`：旅客英文姓名、電子機票、Booking 和票券的雲端硬碟連結。
+  - `新聞快照.json`：各城市的新聞快照。
+  - `照片/`：行程照片和商品照片。`行程.json` 的 `asset` 欄位填照片的檔名。
+- 誰能看資料，由雲端硬碟的分享設定決定。
+
+## 修改行程
+
+直接編輯雲端硬碟裡的 `行程.json`，重新整理網頁就會更新，不用重新部署。
+
+要加封面照：把照片上傳到 `照片/`，再在 `行程.json` 加上 `"coverPhoto": {"asset": "檔名.webp", "title": "說明"}`。
+
+## 建置與預覽
+
+```sh
+npm run build     # 產生 dist/index.html
+npm run preview   # http://127.0.0.1:3000/
+```
+
+本機測試時，要把 http://127.0.0.1:3000 加進 Google OAuth 的「已授權的 JavaScript 來源」。
+
+## 設定
+
+在 `src/config.js` 填入 Google OAuth 用戶端 ID（`clientId`）。
+
+推到 main 後，`.github/workflows/pages.yml` 會建置並部署到 GitHub Pages。要先在 repo 設定裡把 Pages 的來源設成 GitHub Actions。
+
+## 授權
+
+Huninn 字型採 SIL Open Font License 1.1，見 `assets/fonts/OFL.txt`。
