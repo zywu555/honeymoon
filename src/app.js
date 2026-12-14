@@ -23,21 +23,32 @@ const when=(date, zone)=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone,day:'2-d
 const fmt = value => value.slice(5).replace('-', '/');
 const week = date => '日一二三四五六'[new Date(date+'T12:00:00Z').getUTCDay()];
 const dateLabel=date=>fmt(date)+'（'+week(date)+'）';
-const isWebPage=/^https?:$/.test(location.protocol);
-const isHosted=isWebPage && siteFeatures.live;
 const weatherCache=new Map();
-const liveCache=new Map();
 const refs=[...trip.refs, ...['車票資料夾','Booking 訂單資料夾','餐廳訂位資料夾'].map((label,index)=>[label,trip.folders[index]])];
 for(const [name,url] of refs) if(url) $('footer-links').append(anchor(name+' ↗',url,'',true));
-if(isWebPage){
-  const target=isHosted?'./download':'./index.html';
-  const link=$('download');
-  link.href=target;
-  link.hidden=false;
-  const mobileLink=anchor('下載 HTML ↓',target,'mobile-download');
-  mobileLink.download='winter-honeymoon.html';
-  $('footer-links').append(mobileLink);
-}
+const signOutButton=add('button','登出／清除資料','file sign-out');
+signOutButton.type='button';
+signOutButton.addEventListener('click',signOutAndClear);
+$('footer-links').append(signOutButton);
+
+// Extra links per day come from 行程.json: days[].links = [{"label","url","kind"}], plus {"flightTickets":true}
+// to show the e-tickets and the boarding section that day. Until the itinerary has that field, the links the
+// site used to show are used, matched by date so they stay on the right day if days are added or removed.
+const legacyDayLinks=(()=>{
+  const flights={flightTickets:true};
+  const bkk={label:'布達佩斯 BKK',url:'https://go.bkk.hu/',kind:'車票'};
+  return {
+    '2026-12-17':[flights],
+    '2026-12-18':[flights],
+    '2026-12-23':[{label:'WESTbahn',url:'https://westbahn.at/en/',kind:'車票'},{label:'哈修塔特渡輪',url:'https://www.hallstattschifffahrt.at/en/',kind:'車票'}],
+    '2026-12-26':[bkk],
+    '2026-12-31':[bkk],
+    '2027-01-01':[{label:'CAT 機場快線',url:'https://www.cityairporttrain.com/en/home',kind:'車票'},flights],
+    '2027-01-02':[flights],
+  };
+})();
+const dayLinks=day=>Array.isArray(day.links)?day.links:(legacyDayLinks[day.date]||[]);
+const showsFlights=day=>dayLinks(day).some(link=>link.flightTickets);
 
 const storageKey='winter-honeymoon-2026-checklists';
 let checked={};
@@ -133,7 +144,7 @@ function bookingCredentials(){
     row.append(text,copy);
     return row;
   }
-  const codeKey='pm-flight-booking-ref';
+  const codeKey=BOOKING_CODE_KEY;
   const edit=add('form',null,'booking-field');
   const codeLabel=add('label','訂位代號');
   const input=add('input');
@@ -144,8 +155,15 @@ function bookingCredentials(){
   input.pattern='[A-Za-z0-9]{6}';
   input.placeholder='輸入 6 碼';
   codeLabel.append(input);
-  const save=add('button','儲存至此瀏覽器','file booking-copy');
-  edit.append(codeLabel,save);
+  const save=add('button','儲存在這支手機','file booking-copy');
+  const clear=add('button','清除','file booking-copy');
+  clear.type='button';
+  clear.addEventListener('click',()=>{
+    try { localStorage.removeItem(codeKey); } catch {}
+    renderCode();
+    status.textContent='已清除訂位代號。';
+  });
+  edit.append(codeLabel,save,clear);
   const codeDisplay=add('div');
   function renderCode(){
     let saved='';
@@ -260,45 +278,6 @@ if(coverPhoto.source) {
   $('cover').after(attribution);
 } else {
   $('cover-credit').remove();
-}
-if(isHosted && !trip.coverPhoto){
-  const upload=add('div',null,'cover-upload');
-  const button=add('button','上傳合照','file');
-  button.type='button';
-  const picker=add('input');
-  picker.type='file';
-  picker.accept='image/jpeg,image/png,image/webp';
-  picker.hidden=true;
-  const status=add('p',null,'fine');
-  status.setAttribute('role','status');
-  button.addEventListener('click',()=>picker.click());
-  picker.addEventListener('change',async()=>{
-    const photo=picker.files[0];
-    if(!photo)return;
-    if(photo.size>20*1024*1024) {
-      status.textContent='照片需小於 20 MB。';
-      picker.value='';
-      return;
-    }
-    button.disabled=true;
-    status.textContent='正在更新封面…';
-    try {
-      const response=await fetch('./api/cover',{method:'POST',headers:{'Content-Type':photo.type || 'application/octet-stream'},body:photo,signal:AbortSignal.timeout(45_000)});
-      if(response.ok || response.status===409){
-        history.replaceState(null,'','#overview');
-        location.reload();
-        return;
-      }
-      status.textContent=response.status===415?'請選 JPG、PNG 或 WebP 圖片。':'照片暫時無法儲存，請再試一次。';
-    } catch {
-      status.textContent='傳送未完成，請再試一次。';
-    } finally {
-      button.disabled=false;
-      picker.value='';
-    }
-  });
-  upload.append(button,picker,status);
-  $('cover').after(upload);
 }
 for(const day of trip.days){
   const listing=anchor(null,'#'+day.date,'summary-day');
@@ -476,58 +455,26 @@ function bulletNews(items,holder) {
   }
   if(list.childElementCount) holder.append(list);
 }
+const newsDate=trip.news.observed?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'}).format(new Date(trip.news.observed)):'';
 function liveBlock(index) {
+  const day=trip.days[index];
   const [key,route,provider,providerUrl]=trip.plan[index];
-  const [name,latitude,longitude,tz,query,country]=trip.locations[key];
-  const section=block('途中資訊','新聞標題附繁中機器翻譯，原文與公布時間可查。');
+  const [name,,,,query,country]=trip.locations[key];
+  const section=block('途中資訊','新聞是出發前整理的，標題附中文機器翻譯，可展開看原文。');
   const grid=add('div',null,'live-grid');
   grid.classList.add('plain-live');
   const news=add('article',null,'card live-card');
   const transport=add('article',null,'card live-card');
   const newsUrl='https://news.google.com/search?'+new URLSearchParams({q:query+' transport travel safety',hl:'en',gl:country,ceid:country+':en'});
   const currentNews=add('div');
-  news.append(add('h3','當地重要消息'),add('p',name+' · 近期交通、天氣與安全消息'),currentNews,external('追蹤當地新聞',newsUrl));
-  const statusOut=add('div');
-  const onDay=isHosted?'讀取最新公告…':'可開啟營運方查看即時狀態。';
-  transport.append(add('h3','即將前往的交通'),add('p',route),statusOut,external(provider,providerUrl,'車票'));
-  if(index===6) transport.append(external('WESTbahn','https://westbahn.at/en/','車票'),external('哈修塔特渡輪','https://www.hallstattschifffahrt.at/en/','車票'));
-  if(index===9 || index===14) transport.append(external('布達佩斯 BKK','https://go.bkk.hu/','車票'));
-  if(index===15) transport.append(external('CAT 機場快線','https://www.cityairporttrain.com/en/home','車票'));
-  const localRoute = providerUrl.includes('pid.cz') || providerUrl.includes('wienerlinien.at') || index===6 || index===9 || index===14;
-  statusOut.append(add('p',localRoute?onDay:'依車班及地點開啟營運方，即時查詢停駛、誤點與改道。','fine'));
+  news.append(add('h3','當地重要消息'),add('p',name+' · 交通、天氣與安全消息'),currentNews,external('看最新的當地新聞',newsUrl));
+  transport.append(add('h3','即將前往的交通'),add('p',route),add('p','停駛、誤點或改道，請點營運方查即時狀態。','fine'),external(provider,providerUrl,'車票'));
+  for(const link of dayLinks(day)) if(link.url) transport.append(external(link.label,link.url,link.kind||'車票'));
   const stored=trip.news.cities[key] || [];
-  const fallbackNews=()=>{
-    currentNews.replaceChildren();
-    if(stored.length){
-      currentNews.append(add('p','內嵌快照 · '+trip.news.observed.slice(0,10),'fine'));
-      bulletNews(stored,currentNews);
-    }else currentNews.append(add('p','點開新聞來源取得最新消息。','fine'));
-  };
-  fallbackNews();
-  if(isHosted){
-    if(!liveCache.has(key)){
-      const live=fetchJson('./api/local?city='+encodeURIComponent(key));
-      liveCache.set(key,live);
-      live.catch(()=>liveCache.delete(key));
-    }
-    liveCache.get(key).then(({news:items,traffic:alerts,asOf})=>{
-      if(Array.isArray(items)){
-        currentNews.replaceChildren(add('p',items.length?'查詢時間 '+new Date(asOf).toLocaleString('zh-TW',{timeZone:tz}):'近期來源未回傳符合的消息。','fine'));
-        bulletNews(items,currentNews);
-      }
-      if(localRoute){
-        statusOut.replaceChildren();
-        if(Array.isArray(alerts)){
-          statusOut.append(add('p',asOf?'城市公告 · '+new Date(asOf).toLocaleString('zh-TW',{timeZone:tz}):'城市公告','fine'));
-          if(alerts.length) bulletNews(alerts.slice(0,3),statusOut);
-          else statusOut.append(add('p','目前未回傳相關公告。出發前請核對該班次。','fine'));
-          if(index===6 || index===9 || index===14) statusOut.append(add('p','跨城車班與渡輪請另開營運方查詢。','fine'));
-        } else statusOut.append(add('p','請直接開啟營運方查看此路線狀態。','fine'));
-      }
-    }).catch(()=>{
-      if(localRoute) statusOut.replaceChildren(add('p','暫時取不到公告，請開啟營運方查詢。','fine'));
-    });
-  }
+  if(stored.length){
+    currentNews.append(add('p','出發前整理的新聞'+(newsDate?'（'+newsDate+'）':''),'fine'));
+    bulletNews(stored,currentNews);
+  }else currentNews.append(add('p','點下方連結看最新消息。','fine'));
   grid.append(news,transport);
   section.append(grid);
   return section;
@@ -550,13 +497,13 @@ function renderDay(index) {
   if(photo?.data) caption.append(add('p',photo.title));
   cover.append(caption);
   const controls=add('div',null,'daily-control');
-  controls.append(index>0?anchor('← 前一天','#'+trip.days[index-1].date):add('span'),anchor('回到總表','#overview'),index<16?anchor('後一天 →','#'+trip.days[index+1].date):add('span'));
+  controls.append(index>0?anchor('← 前一天','#'+trip.days[index-1].date):add('span'),anchor('回到總表','#overview'),index<trip.days.length-1?anchor('後一天 →','#'+trip.days[index+1].date):add('span'));
   const itinerary=block('今日行程');
   if(day.note) itinerary.append(add('p',day.note,'day-note'));
   const quick=add('div',null,'day-tools');
   for(const ev of day.events) for(const link of ev.links) quick.append(external(link.label,link.url,link.kind));
   for(const stay of staysFor(day.date)) if(stay.url) quick.append(external((stay.end===day.date?'退房 · ':'住宿 · ')+stay.name,stay.url,'住宿'));
-  if([0,1,15,16].includes(index)) quick.append(...flightTicketLinks().children);
+  if(showsFlights(day)) quick.append(...flightTicketLinks().children);
   const quickCard=add('details',null,'card detail-card quick-card');
   quickCard.append(add('summary','今日票券與訂位 · '+quick.childElementCount+' 份'),quick);
   const timeline=add('ol',null,'timeline');
@@ -574,10 +521,9 @@ function renderDay(index) {
   const stayGrid=add('div',null,'detail-grid');
   for(const s of staysFor(day.date)) stayGrid.append(stayCard(s,day.date));
   if(!stayGrid.childElementCount) {
-    const message=index>=1 && index<=3?'這一天的布拉格 Booking 訂單尚未在資料夾找到。':'這一天沒有對應的住宿訂單。';
     const missing=add('article',null,'card detail-card');
-    missing.append(add('p',message));
-    if(index>=1 && index<=3 && trip.folders[1]) missing.append(external('查看住宿資料夾',trip.folders[1],'住宿'));
+    missing.append(add('p','這一天沒有對應的住宿訂單。'));
+    if(trip.folders[1]) missing.append(external('查看住宿資料夾',trip.folders[1],'住宿'));
     stayGrid.append(missing);
   }
   staySection.append(stayGrid);
@@ -601,8 +547,8 @@ function renderDay(index) {
   itinerary.firstElementChild.append(jump);
   folds.append(fold('景點與活動票券',citySpots(index)),fold('住宿與訂房',staySection),
     fold('餐廳必點',food),fold('前一晚與今晚提醒',prep),fold('伴手禮與超商',gifts),
-    fold('途中資訊・當地新聞與交通公告',liveBlock(index)));
-  if([0,1,15,16].includes(index)) folds.append(fold('登機與入境資訊',boardingSection()));
+    fold('途中資訊・新聞'+(newsDate?'（'+newsDate+' 整理）':'')+'與交通',liveBlock(index)));
+  if(showsFlights(day)) folds.append(fold('登機與入境資訊',boardingSection()));
   screen.replaceChildren(cover,controls,weatherStrip(index));
   const dayCheckin=checkins.find(item=>item.day===day.date);
   if(dayCheckin){
@@ -706,7 +652,7 @@ function transportDeck(index, day){
     const links=add('div',null,'links');
     const lead=add('strong','已購車票');
     for(const [l,time] of tickets) {
-      const specific= l.label.includes('WESTbahn') ? '10:37–12:22' : l.label.includes('ÖBB') ? 'Hallstatt → Attnang-Puchheim' : time;
+      const specific= l.detail ? l.detail : l.label.includes('WESTbahn') ? '10:37–12:22' : l.label.includes('ÖBB') ? 'Hallstatt → Attnang-Puchheim' : time;
       links.append(external(l.label+' · '+specific,l.url,'車票'));
     }
     card.append(lead,links);

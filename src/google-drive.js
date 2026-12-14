@@ -10,6 +10,30 @@
   let email = '';
   let tokenClient = null;
   let gate = null;
+  // The token is kept on this device until it expires (about an hour), so reloading the page does not ask to sign in again.
+  const SESSION_KEY = config.sessionKey || 'gdrive-session';
+
+  function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ token, tokenExpiry, email })); } catch { /* storage unavailable */ }
+  }
+  function clearSession() {
+    token = null;
+    tokenExpiry = 0;
+    try { localStorage.removeItem(SESSION_KEY); } catch { /* storage unavailable */ }
+  }
+  function restoreSession() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (saved?.token && Date.now() < saved.tokenExpiry) {
+        token = saved.token;
+        tokenExpiry = saved.tokenExpiry;
+        email = saved.email || '';
+        return true;
+      }
+    } catch { /* unreadable: sign in again */ }
+    clearSession();
+    return false;
+  }
 
   const authError = (message) => Object.assign(new Error(message), { status: 401, auth: true });
 
@@ -29,7 +53,7 @@
     return new Promise((resolve, reject) => {
       tokenClient.callback = (response) => (response.error ? reject(new Error(response.error_description || response.error)) : resolve(response));
       tokenClient.error_callback = (error) => reject(new Error(error?.type === 'popup_closed' ? '登入視窗已關閉。' : error?.type === 'popup_failed_to_open' ? '瀏覽器擋住了登入視窗，請允許彈出視窗後再試。' : '登入失敗，請再試一次。'));
-      tokenClient.requestAccessToken({ prompt, login_hint: email || undefined });
+      tokenClient.requestAccessToken({ prompt, login_hint: prompt === 'select_account' ? undefined : email || undefined });
     });
   }
 
@@ -46,12 +70,13 @@
     return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   }
 
-  async function signIn() {
+  // selectAccount: always show Google's account chooser (used by 「換帳號登入」).
+  async function signIn(selectAccount = false) {
     if (!config.clientId || config.clientId.startsWith('REPLACE_')) throw new Error('還沒設定 Google OAuth 用戶端 ID（config.js 的 clientId）。');
     await loadGoogleScript();
     tokenClient ??= google.accounts.oauth2.initTokenClient({ client_id: config.clientId, scope: config.scopes.join(' '), callback: () => {} });
     // First try silently; if Drive access was not granted, ask again with the full consent screen.
-    let response = await requestToken('');
+    let response = await requestToken(selectAccount ? 'select_account' : '');
     if (!grantedAll(response)) response = await requestToken('consent');
     if (!grantedAll(response)) {
       throw new Error('Google 沒有授予雲端硬碟存取權。請按「使用 Google 帳號登入」再試一次，並在授權畫面同意存取 Google 雲端硬碟（若畫面列出權限，請全部允許）。');
@@ -62,15 +87,18 @@
     const signedIn = String(info.email || '').toLowerCase();
     if (!info.email_verified || !config.allowedEmailHashes.includes(await sha256(signedIn))) {
       google.accounts.oauth2.revoke(token, () => {});
-      token = null;
-      throw Object.assign(new Error((signedIn || '這個帳號') + ' 不在受邀名單裡。'), { status: 403 });
+      clearSession();
+      email = '';
+      throw Object.assign(new Error((signedIn || '這個帳號') + ' 不是受邀的帳號。\n請改用受邀的 Google 帳號，按下方「換帳號登入」選別的帳號。'), { status: 403, wrongAccount: true });
     }
     email = signedIn;
+    saveSession();
     return email;
   }
 
   async function api(url, options = {}, raw = false) {
     if (!token || Date.now() > tokenExpiry) {
+      clearSession();
       showGate(true);
       throw authError('登入已過期，請按「重新登入」。');
     }
@@ -81,7 +109,7 @@
       throw Object.assign(new Error(error?.name === 'TimeoutError' ? '連線 Google 逾時，請檢查網路後重試。' : '無法連線到 Google（' + (error?.message || '網路錯誤') + '）。'), { google: true });
     }
     if (response.status === 401) {
-      token = null;
+      clearSession();
       showGate(true);
       throw authError('登入已過期，請按「重新登入」。');
     }
@@ -148,81 +176,128 @@
     return (await api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media&supportsAllDrives=true', {}, true)).blob();
   }
 
-  async function uploadFile(folderId, name, blob) {
-    const boundary = 'b' + crypto.randomUUID();
-    const metadata = JSON.stringify({ name, parents: [folderId], mimeType: blob.type || 'application/octet-stream' });
-    const body = new Blob([
-      '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadata + '\r\n',
-      '--' + boundary + '\r\nContent-Type: ' + (blob.type || 'application/octet-stream') + '\r\n\r\n', blob, '\r\n--' + boundary + '--',
-    ]);
-    return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name', {
-      method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body,
-    });
-  }
-
-  async function trashFile(fileId) {
-    return api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?supportsAllDrives=true', {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }),
-    });
-  }
-
-  // Sign-in screen. First sign-in loads the site (onReady); later ones just renew the token.
-  // The screen stays up with a status line while loading and shows any error in full, so a failure is never silent.
-  function buildGate(title, onReady) {
+  // Sign-in screen. The first successful sign-in loads the site (onReady); later ones just renew the token.
+  // If a token from an earlier visit is still valid, the site loads right away without the sign-in button.
+  // fallback(problem) may show a copy saved on this device instead (problem is null when simply not signed in);
+  // it returns true when it did. The screen shows any error in full, so a failure is never silent.
+  function buildGate(title, onReady, fallback) {
     const overlay = document.createElement('div');
     overlay.className = 'google-gate';
     overlay.innerHTML = '<div class="google-gate-card"><h1></h1><p class="google-gate-text">請用受邀的 Google 帳號登入。</p>' +
-      '<button type="button" class="google-gate-button">使用 Google 帳號登入</button><p class="google-gate-status" role="status" hidden></p><p class="google-gate-error" role="alert" hidden></p></div>';
+      '<button type="button" class="google-gate-button">使用 Google 帳號登入</button>' +
+      '<button type="button" class="google-gate-button google-gate-switch" hidden>換帳號登入</button>' +
+      '<button type="button" class="google-gate-link" hidden>先看手機裡存的行程</button>' +
+      '<p class="google-gate-status" role="status" hidden></p><p class="google-gate-error" role="alert" hidden></p></div>';
     overlay.querySelector('h1').textContent = title;
     const style = document.createElement('style');
     style.textContent = '.google-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(250,249,245,.97);font-family:system-ui,sans-serif;padding:24px}' +
-      '.google-gate[hidden]{display:none}.google-gate-card{max-width:420px;text-align:center;color:#222}.google-gate-card h1{font-size:1.4rem;margin:0 0 .5rem}' +
-      '.google-gate-button{margin-top:1rem;padding:.75rem 1.25rem;border-radius:999px;border:1px solid #888;background:#fff;font-size:1rem;cursor:pointer}' +
-      '.google-gate-button:disabled{opacity:.5;cursor:default}.google-gate-status{color:#555;margin-top:1rem}.google-gate-error{color:#b00020;margin-top:1rem;white-space:pre-wrap}';
+      '.google-gate[hidden]{display:none}.google-gate-card{max-width:420px;text-align:center;color:#222;display:flex;flex-direction:column;align-items:center}.google-gate-card h1{font-size:1.4rem;margin:0 0 .5rem}' +
+      '.google-gate-button{margin-top:1rem;min-height:48px;padding:.75rem 1.25rem;border-radius:999px;border:1px solid #888;background:#fff;font-size:1rem;cursor:pointer}' +
+      '.google-gate-link{margin-top:.75rem;min-height:44px;padding:.5rem 1rem;border:0;background:none;color:#444;font-size:.95rem;text-decoration:underline;cursor:pointer}' +
+      '.google-gate [hidden]{display:none}.google-gate-button:disabled{opacity:.5;cursor:default}.google-gate-status{color:#555;margin-top:1rem}.google-gate-error{color:#b00020;margin-top:1rem;white-space:pre-wrap}';
     document.head.append(style);
     document.body.append(overlay);
-    const button = overlay.querySelector('button');
+    const [button, switchButton, offlineButton] = overlay.querySelectorAll('button');
     const error = overlay.querySelector('.google-gate-error');
     const status = overlay.querySelector('.google-gate-status');
     const setStatus = (text) => { status.textContent = text || ''; status.hidden = !text; };
-    gate = { overlay, button, setStatus };
+    const setBusy = (busy) => { for (const node of [button, switchButton, offlineButton]) node.disabled = busy; };
+    const showError = (problem) => {
+      if (problem?.wrongAccount || problem?.auth) console.warn(problem.message);
+      else console.error(problem);
+      setStatus('');
+      error.textContent = (problem && problem.message) || '登入失敗。';
+      error.hidden = false;
+      if (problem?.wrongAccount) switchButton.hidden = false;
+      overlay.hidden = false;
+    };
     let started = false;
-    button.addEventListener('click', async () => {
-      button.disabled = true;
+    let fromCache = false;
+    gate = { overlay, button, switchButton, offlineButton, setStatus, get fromCache() { return fromCache; } };
+
+    async function load() {
+      setStatus('已登入 ' + email + '，正在從雲端硬碟載入資料…');
+      await onReady(email);
+      started = true;
+    }
+    async function useFallback(problem) {
+      if (!fallback || started || !(await fallback(problem))) return false;
+      started = true;
+      fromCache = true;
+      offlineButton.hidden = false;
+      return true;
+    }
+    async function attempt(selectAccount) {
+      setBusy(true);
       error.hidden = true;
       try {
         setStatus('登入中…');
-        await signIn();
-        if (!started) {
-          setStatus('已登入 ' + email + '，正在從雲端硬碟載入資料…');
-          await onReady(email);
-          started = true;
+        await signIn(selectAccount);
+        // The page is showing the saved copy: reload so it starts fresh from Google Drive with the new sign-in.
+        if (fromCache) {
+          setStatus('已登入，正在更新行程…');
+          location.reload();
+          return;
         }
+        if (!started) await load();
         setStatus('');
         overlay.hidden = true;
       } catch (problem) {
-        console.error(problem);
-        setStatus('');
-        overlay.hidden = false;
-        error.textContent = (problem && problem.message) || '登入失敗。';
-        error.hidden = false;
+        showError(problem);
       } finally {
-        button.disabled = false;
+        setBusy(false);
       }
-    });
+    }
+    button.addEventListener('click', () => attempt(false));
+    switchButton.addEventListener('click', () => attempt(true));
+    offlineButton.addEventListener('click', () => { overlay.hidden = true; });
+
+    (async () => {
+      const restored = restoreSession();
+      // No network at all: go straight to the copy saved on this device, if there is one.
+      if (navigator.onLine === false && (await useFallback(Object.assign(new Error('offline'), { offline: true })))) {
+        overlay.hidden = true;
+      } else if (restored) {
+        setBusy(true);
+        try {
+          await load();
+          setStatus('');
+          overlay.hidden = true;
+        } catch (problem) {
+          if (await useFallback(problem)) { setStatus(''); overlay.hidden = true; console.warn(problem); }
+          else showError(problem);
+        } finally {
+          setBusy(false);
+        }
+      } else if (await useFallback(null)) {
+        overlay.hidden = true;
+      }
+    })().catch(showError);
     return gate;
   }
 
   function showGate(renew) {
     if (!gate) return;
     gate.button.textContent = renew ? '重新登入' : '使用 Google 帳號登入';
+    if (renew) gate.switchButton.hidden = false;
+    gate.offlineButton.hidden = !gate.fromCache;
     gate.overlay.hidden = false;
   }
 
+  // Forgets the sign-in on this device and asks Google to revoke the token.
+  function signOut() {
+    const old = token;
+    clearSession();
+    email = '';
+    if (old) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(old), { method: 'POST', mode: 'no-cors' }).catch(() => {});
+  }
+
   window.GDrive = {
-    start(title, onReady) { buildGate(title, onReady); },
+    start(title, onReady, { fallback } = {}) { buildGate(title, onReady, fallback); },
+    showSignIn() { showGate(false); },
+    signOut,
     setStatus(text) { gate?.setStatus(text); },
     get email() { return email; },
-    api, listFiles, findChild, resolveFolder, listChildren, downloadJson, downloadBlob, uploadFile, trashFile, FOLDER,
+    api, listFiles, findChild, resolveFolder, listChildren, downloadJson, downloadBlob, FOLDER,
   };
 })();
