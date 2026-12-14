@@ -17,6 +17,7 @@ window.SITE_CONFIG = {
   newsFile: '新聞快照.json',
   photosFolder: '照片',
   // Optional: the couple's own photos, looked up by name inside the photos folder. Missing files keep the old cover.
-  coupleCover: '封面合照.webp',
+  // Cover carousel, in this order; any that exist are shown.
+  coupleCovers: ['封面合照.webp', '封面合照2.webp', '封面合照3.webp', '封面合照4.webp'],
   coupleAvatar: '合照頭像.webp',
 };

@@ -253,6 +253,70 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden) updateCheckinReminders();
 });
 
+// Swipeable cover (CSS scroll-snap, no auto-play): dots under the photo, arrow buttons on computers.
+function coupleCarousel(photos) {
+  const box=$('cover-photo').parentElement;
+  const n=photos.length;
+  const label=i => '合照 '+(i+1)+'/'+n;
+  const track=add('div',null,'couple-track');
+  track.tabIndex=0;
+  track.setAttribute('role','region');
+  track.setAttribute('aria-roledescription','輪播');
+  track.setAttribute('aria-label','我們的合照，左右滑動看 '+n+' 張');
+  photos.forEach((photo,i) => {
+    const slide=add('div',null,'couple-slide');
+    slide.setAttribute('role','group');
+    slide.setAttribute('aria-roledescription','照片');
+    slide.setAttribute('aria-label',label(i));
+    const img=i ? add('img') : $('cover-photo');
+    img.src=photo.data;
+    img.alt='我們的合照 '+(i+1)+'/'+n;
+    img.draggable=false;
+    slide.append(img);
+    track.append(slide);
+  });
+  const dots=add('div',null,'couple-dots');
+  const buttons=photos.map((_,i) => {
+    const dot=add('button',null,'couple-dot');
+    dot.type='button';
+    dot.setAttribute('aria-label',label(i));
+    dot.addEventListener('click',() => go(i));
+    dots.append(dot);
+    return dot;
+  });
+  const arrow=(text,step,cls) => {
+    const b=add('button',text,'couple-arrow '+cls);
+    b.type='button';
+    b.setAttribute('aria-label',step<0?'上一張合照':'下一張合照');
+    b.addEventListener('click',() => go(current+step));
+    return b;
+  };
+  const prev=arrow('‹',-1,'prev');
+  const next=arrow('›',1,'next');
+  let current=-1;
+  const show=i => {
+    if(i===current) return;
+    current=i;
+    buttons.forEach((dot,j) => dot.setAttribute('aria-current',j===i?'true':'false'));
+    prev.disabled=i===0;
+    next.disabled=i===n-1;
+  };
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function go(i) {
+    i=Math.max(0,Math.min(n-1,i));
+    track.scrollTo({left:i*track.clientWidth,behavior:reduced.matches?'auto':'smooth'});
+    show(i);
+  }
+  let frame=0;
+  track.addEventListener('scroll',() => {
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(() => show(Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/(track.clientWidth || 1))))));
+  },{passive:true});
+  box.prepend(track);
+  box.append(prev,next,dots);
+  box.classList.add('has-carousel');
+  show(0);
+}
 function photoCredit(photo) {
   const text='照片來源';
   const a=anchor(text,photo.source,'cover-credit',true);
@@ -269,10 +333,11 @@ function photoDetails(photo) {
   return item;
 }
 // Their own photos (from Drive, optional) replace the stock cover photo and the cartoon; without them nothing changes.
-const ownCover=trip.couple?.cover?.data ? trip.couple.cover : null;
-const coverPhoto=ownCover || trip.coverPhoto || trip.photos[5];
+const ownCovers=(trip.couple?.covers || []).filter(photo => photo.data);
+const coverPhoto=ownCovers[0] || trip.coverPhoto || trip.photos[5];
 $('cover-photo').src=coverPhoto.data;
-$('cover-photo').alt=ownCover ? '我們的合照' : coverPhoto.title;
+$('cover-photo').alt=ownCovers.length ? '我們的合照' : coverPhoto.title;
+if(ownCovers.length>1) coupleCarousel(ownCovers);
 if(trip.couple?.avatar?.data) {
   const avatar=add('img',null,'couple-avatar');
   avatar.src=trip.couple.avatar.data;
@@ -280,7 +345,7 @@ if(trip.couple?.avatar?.data) {
   avatar.width=avatar.height=320;
   $('cover').querySelector('.wedding-art')?.replaceWith(avatar);
 }
-if(!ownCover && coverPhoto.source) {
+if(!ownCovers.length && coverPhoto.source) {
   $('cover-credit').replaceWith(photoCredit(coverPhoto));
   const attribution=photoDetails(coverPhoto);
   attribution.classList.add('cover-attribution');
