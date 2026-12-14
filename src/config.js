@@ -2,7 +2,7 @@
 // Site settings. The OAuth client ID is public by design (it only works from the authorized origin).
 window.SITE_CONFIG = {
   // Paste the Google Cloud OAuth "Web application" client ID here.
-  clientId: 'REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com',
+  clientId: '73406212193-lnu3asguulookhdrei3fm1i3dmcq083e.apps.googleusercontent.com',
   scopes: ['openid', 'email', 'https://www.googleapis.com/auth/drive.readonly'],
   // SHA-256 of each invited, lower-case Gmail address (kept hashed so the addresses are not published).
   allowedEmailHashes: [
