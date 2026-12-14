@@ -50,6 +50,8 @@ body{background:radial-gradient(ellipse at 10% 0%,#f0e3f8 0,transparent 25rem),r
 .ride p{font-size:.88rem;margin:.2rem 0 .35rem}
 .ride .file{min-height:44px}
 .route-time{font-size:.77rem;color:#5c507c}
+.leg-estimate{font-size:.8rem;color:#5c507c;margin:.15rem 0 .35rem}
+.leg-estimate::before{content:'⏱ '}
 .fold-stack{display:grid;gap:.5rem;margin-bottom:.9rem}
 .fold{padding:0 .72rem}
 .fold>summary{min-height:50px;padding:.66rem .15rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.4rem}

@@ -342,7 +342,14 @@ for(const key of Object.keys(trip.shopping)){
 $('all-gifts').append(add('p','酒類、肉品、乳製品與生鮮請先查入境規定；需冷藏的品項可在當地享用。','fine'));
 
 const colors={'飛機':'plane','火車':'rail','巴士':'bus','接駁車':'bus','渡輪':'move','機場快線':'rail','地鐵':'move','電車':'bus','計程車':'plane','步行':'walk'};
-function eventRow(event) {
+// Pilot: distance and travel time for a single leg, estimated by hand (OSM walking-network distance, time from
+// U4 stop count). Matched by date plus a keyword, so 行程.json stays as it is. Other legs show nothing new.
+const legEstimates=[
+  {date:'2026-12-24',from:'Schönbrunn',event:'U4',text:'到晚餐 Plachutta Wollzeile：約 6.6 公里 / 30 分鐘（U4 直達）'},
+];
+const legEstimate=(date,origin)=>legEstimates.find(e=>e.date===date && origin.includes(e.from));
+const eventEstimate=(date,event)=>event.kind==='交通' ? legEstimates.find(e=>e.date===date && event.text.includes(e.event)) : undefined;
+function eventRow(event,date) {
   const row=add('li',null,'event');
   const body=add('div',null,'event-body');
   const tags=add('div',null,'tags');
@@ -351,6 +358,8 @@ function eventRow(event) {
   if (event.must) tags.append(add('span','必去','tag must'));
   body.append(tags,add('p',event.text));
   if(event.note) body.append(add('p',event.note,'note'));
+  const estimate=date && eventEstimate(date,event);
+  if(estimate) body.append(add('p',estimate.text,'leg-estimate'));
   if(event.links.length) {
     const links=add('div',null,'attached');
     for(const l of event.links) links.append(external(l.label,l.url,l.kind));
@@ -507,7 +516,7 @@ function renderDay(index) {
   const quickCard=add('details',null,'card detail-card quick-card');
   quickCard.append(add('summary','今日票券與訂位 · '+quick.childElementCount+' 份'),quick);
   const timeline=add('ol',null,'timeline');
-  for(const event of day.events) timeline.append(eventRow(event));
+  for(const event of day.events) timeline.append(eventRow(event,day.date));
   itinerary.append(timeline);
   const prep=block('前一晚與今晚的提醒');
   const prepGrid=add('div',null,'detail-grid');
@@ -662,7 +671,10 @@ function transportDeck(index, day){
   transfer.append(add('summary','點對點交通 · '+trip.routes[index].length+' 段'));
   for(const [time,origin,destination,directions] of trip.routes[index]){
     const row=add('article',null,'ride');
-    row.append(add('span',time,'route-time'),add('h3',origin+' → '+destination),add('p',directions),external('開啟即時路線',routeUrl(origin,destination),'車票'));
+    row.append(add('span',time,'route-time'),add('h3',origin+' → '+destination),add('p',directions));
+    const estimate=legEstimate(day.date,origin);
+    if(estimate) row.append(add('p',estimate.text,'leg-estimate'));
+    row.append(external('開啟即時路線',routeUrl(origin,destination),'車票'));
     transfer.append(row);
   }
   wrap.append(transfer);
