@@ -188,11 +188,16 @@ function bookingCredentials(){
   });
   renderCode();
   details.addEventListener('toggle',()=>{if(details.open)renderCode()});
-  content.append(edit,codeDisplay);
+  // A booking reference in 私人資料.json (flightTickets[].bookingRef) is shown as is; without one, it can be typed in and kept on this phone.
+  const refs=[...new Set(trip.flightTickets.map(ticket=>ticket.bookingRef).filter(Boolean))];
+  if(refs.length===1) content.append(field('訂位代號',refs[0]));
+  else if(!refs.length) content.append(edit,codeDisplay);
   for(const ticket of trip.flightTickets){
     const person=add('section',null,'booking-person');
     if(!ticket.surname || !ticket.givenName) continue;
-    person.append(add('h4',ticket.name),field('英文姓',ticket.surname),field('英文名',ticket.givenName));
+    person.append(add('h4',ticket.name));
+    if(refs.length>1 && ticket.bookingRef) person.append(field('訂位代號',ticket.bookingRef));
+    person.append(field('英文姓',ticket.surname),field('英文名',ticket.givenName));
     content.append(person);
   }
   details.append(add('summary','訂位代號與英文姓名'),content,status);
