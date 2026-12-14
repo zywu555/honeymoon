@@ -188,11 +188,16 @@ function bookingCredentials(){
   });
   renderCode();
   details.addEventListener('toggle',()=>{if(details.open)renderCode()});
-  content.append(edit,codeDisplay);
+  // A booking reference in 私人資料.json (flightTickets[].bookingRef) is shown as is; without one, it can be typed in and kept on this phone.
+  const refs=[...new Set(trip.flightTickets.map(ticket=>ticket.bookingRef).filter(Boolean))];
+  if(refs.length===1) content.append(field('訂位代號',refs[0]));
+  else if(!refs.length) content.append(edit,codeDisplay);
   for(const ticket of trip.flightTickets){
     const person=add('section',null,'booking-person');
     if(!ticket.surname || !ticket.givenName) continue;
-    person.append(add('h4',ticket.name),field('英文姓',ticket.surname),field('英文名',ticket.givenName));
+    person.append(add('h4',ticket.name));
+    if(refs.length>1 && ticket.bookingRef) person.append(field('訂位代號',ticket.bookingRef));
+    person.append(field('英文姓',ticket.surname),field('英文名',ticket.givenName));
     content.append(person);
   }
   details.append(add('summary','訂位代號與英文姓名'),content,status);
@@ -415,43 +420,8 @@ for(const key of Object.keys(trip.shopping)){
 }
 $('all-gifts').append(add('p','酒類、肉品、乳製品與生鮮請先查入境規定；需冷藏的品項可在當地享用。','fine'));
 
-const colors={'飛機':'plane','火車':'rail','巴士':'bus','接駁車':'bus','渡輪':'move','機場快線':'rail','地鐵':'move','電車':'bus','計程車':'plane','步行':'walk'};
-function eventRow(event) {
-  const row=add('li',null,'event');
-  const body=add('div',null,'event-body');
-  const tags=add('div',null,'tags');
-  if(event.tags.length) for (const label of event.tags) tags.append(add('span',label,'tag '+(colors[label]||'move')));
-  else tags.append(add('span',event.kind,'tag '+({'住宿':'sleep','餐廳':'food','甜點咖啡':'food'}[event.kind] || '')));
-  if (event.must) tags.append(add('span','必去','tag must'));
-  body.append(tags,add('p',event.text));
-  if(event.note) body.append(add('p',event.note,'note'));
-  if(event.links.length) {
-    const links=add('div',null,'attached');
-    for(const l of event.links) links.append(external(l.label,l.url,l.kind));
-    body.append(links);
-  }
-  row.append(add('div',event.time,'event-time'),body);
-  return row;
-}
 function staysFor(date) {
   return trip.stays.filter(s=>s.start<=date && date<=s.end);
-}
-function stayCard(stay,date) {
-  const card=add('article',null,'card detail-card');
-  const role=date===stay.start?'今日入住':date===stay.end?'今日退房':'今日續住';
-  const period=fmt(stay.start)+'–'+fmt(stay.end)+' · '+role;
-  const address=add('p',stay.address,'address');
-  const times=add('p',null,'stay-times');
-  if(date===stay.start || date!==stay.end) times.append(add('span','入住 '+(stay.checkin || '請查訂單')));
-  if(date===stay.end) times.append(add('span','退房 '+(stay.checkout || '請查訂單')));
-  const links=add('div',null,'links');
-  if(stay.url) links.append(external(stay.bookingSource==='filename'?'開啟訂單（依檔名）':'開啟 Booking 訂單',stay.url,'住宿'));
-  links.append(external('地圖','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([stay.name,stay.address].filter(Boolean).join(' '))));
-  card.append(add('p',period,'stay-date'),add('h3',stay.name),address,times);
-  if(stay.fileTitle) card.append(add('p',stay.fileTitle,'fine'));
-  if(stay.note)card.append(add('p',stay.note,'fine'));
-  card.append(links);
-  return card;
 }
 function menuCard(name,menu) {
   const card=add('article',null,'card detail-card');
@@ -572,17 +542,6 @@ function renderDay(index) {
   cover.append(caption);
   const controls=add('div',null,'daily-control');
   controls.append(index>0?anchor('← 前一天','#'+trip.days[index-1].date):add('span'),anchor('回到總表','#overview'),index<trip.days.length-1?anchor('後一天 →','#'+trip.days[index+1].date):add('span'));
-  const itinerary=block('今日行程');
-  if(day.note) itinerary.append(add('p',day.note,'day-note'));
-  const quick=add('div',null,'day-tools');
-  for(const ev of day.events) for(const link of ev.links) quick.append(external(link.label,link.url,link.kind));
-  for(const stay of staysFor(day.date)) if(stay.url) quick.append(external((stay.end===day.date?'退房 · ':'住宿 · ')+stay.name,stay.url,'住宿'));
-  if(showsFlights(day)) quick.append(...flightTicketLinks().children);
-  const quickCard=add('details',null,'card detail-card quick-card');
-  quickCard.append(add('summary','今日票券與訂位 · '+quick.childElementCount+' 份'),quick);
-  const timeline=add('ol',null,'timeline');
-  for(const event of day.events) timeline.append(eventRow(event));
-  itinerary.append(timeline);
   const prep=block('前一晚與今晚的提醒');
   const prepGrid=add('div',null,'detail-grid');
   prepGrid.append(checklist('前一晚準備 · 今日使用',trip.plan[index][4].map(x=>[x,false]),false,'提醒/'+day.date));
@@ -591,16 +550,6 @@ function renderDay(index) {
     prepGrid.append(checklist('今晚準備 · '+fmt(next.date)+' 使用',trip.plan[index+1][4].map(x=>[x,false]),false,'提醒/'+next.date));
   }
   prep.append(prepGrid);
-  const staySection=block('當日住宿','住宿日期與入住／退房時間依 Booking 訂單。');
-  const stayGrid=add('div',null,'detail-grid');
-  for(const s of staysFor(day.date)) stayGrid.append(stayCard(s,day.date));
-  if(!stayGrid.childElementCount) {
-    const missing=add('article',null,'card detail-card');
-    missing.append(add('p','這一天沒有對應的住宿訂單。'));
-    if(trip.folders[1]) missing.append(external('查看住宿資料夾',trip.folders[1],'住宿'));
-    stayGrid.append(missing);
-  }
-  staySection.append(stayGrid);
   const food=block('餐廳必點','英文與原文可直接出示給店員。金額依點餐表，節日菜單與服務費請以店家當日資訊為準。');
   const menuGrid=add('div',null,'detail-grid menu-grid');
   for(const [name,menu] of Object.entries(trip.foods[day.date]||{})) menuGrid.append(menuCard(name,menu));
@@ -612,27 +561,13 @@ function renderDay(index) {
   if(!giftsGrid.childElementCount) giftsGrid.append(add('p','這一天未安排當地採買。','card detail-card'));
   else gifts.append(add('p','生鮮、肉類、酒類與冷藏品購買前可先查入境規定。','fine'));
   gifts.append(giftsGrid);
-  itinerary.classList.add('travel-section');
-  itinerary.insertBefore(transportDeck(index,day),timeline);
+  const panel=renderTodayPanel(index);
   const folds=add('div',null,'fold-stack');
-  const jump=add('button','餐廳・住宿・提醒 ↓','file trip-jump');
-  jump.type='button';
-  jump.addEventListener('click',()=>folds.scrollIntoView());
-  itinerary.firstElementChild.append(jump);
-  folds.append(fold('景點與活動票券',citySpots(index)),fold('住宿與訂房',staySection),
-    fold('餐廳必點',food),fold('前一晚與今晚提醒',prep),fold('伴手禮與超商',gifts),
+  panel.jump.addEventListener('click',()=>folds.scrollIntoView());
+  folds.append(fold('餐廳必點',food),fold('前一晚與今晚提醒',prep),fold('伴手禮與超商',gifts),
     fold('途中資訊・新聞'+(newsDate?'（'+newsDate+' 整理）':'')+'與交通',liveBlock(index)));
-  if(showsFlights(day)) folds.append(fold('登機與入境資訊',boardingSection()));
   screen.replaceChildren(cover,controls,weatherStrip(index));
-  const dayCheckin=checkins.find(item=>item.day===day.date);
-  if(dayCheckin){
-    const reminder=checkinReminder(dayCheckin);
-    reminder.append(bookingCredentials());
-    screen.append(reminder);
-  }
-  screen.append(itinerary);
-  if(quick.childElementCount) screen.append(quickCard);
-  screen.append(folds);
+  screen.append(panel,folds);
   if(photo?.data) screen.append(photoDetails(photo));
 }
 let view=-2;
@@ -769,41 +704,6 @@ function fold(label,section){
   const summary=add('summary',label);
   details.append(summary,section);
   return details;
-}
-function transportDeck(index, day){
-  const wrap=add('div',null,'transit-deck');
-  const tickets=day.events.flatMap(e=>e.links.filter(l=>l.kind==='車票').map(l=>[l,e.time]));
-  if(tickets.length){
-    const card=add('article',null,'card ticket-strip');
-    const links=add('div',null,'links');
-    const lead=add('strong','已購車票');
-    for(const [l,time] of tickets) {
-      const specific= l.detail ? l.detail : l.label.includes('WESTbahn') ? '10:37–12:22' : l.label.includes('ÖBB') ? 'Hallstatt → Attnang-Puchheim' : time;
-      links.append(external(l.label+' · '+specific,l.url,'車票'));
-    }
-    card.append(lead,links);
-    wrap.append(card);
-  }
-  const transfer=add('details',null,'card transit-routes');
-  transfer.append(add('summary','點對點交通 · '+trip.routes[index].length+' 段'));
-  for(const [time,origin,destination,directions] of trip.routes[index]){
-    const row=add('article',null,'ride');
-    row.append(add('span',time,'route-time'),add('h3',origin+' → '+destination),add('p',directions),external('開啟即時路線',routeUrl(origin,destination),'車票'));
-    transfer.append(row);
-  }
-  wrap.append(transfer);
-  if(trip.passRegions[index].length){
-    const pass=add('details',null,'card transit-pass');
-    pass.append(add('summary','市區交通券 · 三日券／兩日票種'));
-    for(const key of trip.passRegions[index]){
-      const [name,brief,source]=trip.passes[key];
-      const section=add('article',null,'ride');
-      section.append(add('h3',name),add('p',brief),external('官方票種',source,'車票'));
-      pass.append(section);
-    }
-    wrap.append(pass);
-  }
-  return wrap;
 }
 function citySpots(index){
   const section=block('景點索引','時間以行程及票面為準。');
