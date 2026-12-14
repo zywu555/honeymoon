@@ -595,26 +595,78 @@ for(const link of document.querySelectorAll('[data-go]')){
   });
 }
 const dateLinks=new Map();
-for(const places of trip.dateRows){
-  const row=add('div',null,'date-row');
-  if(places.length>1) row.classList.add('date-row-pair');
-  for(const [city,indices] of places){
-    const group=add('div',null,'date-city');
-    const links=add('div',null,'date-city-links');
-    group.append(add('span',city,'date-city-name'),links);
-    for(const i of indices){
-      const day=trip.days[i];
-      const link=anchor(fmt(day.date),'#'+day.date);
-      link.setAttribute('aria-label',city+' '+dateLabel(day.date)+' '+day.title);
-      link.append(add('small','週'+week(day.date)));
-      links.append(link);
-      if(!dateLinks.has(i)) dateLinks.set(i,[]);
-      dateLinks.get(i).push(link);
-    }
-    row.append(group);
-  }
-  $('date-list').append(row);
+// Calendar: one cell per day, Monday to Sunday. trip.dateRows ([[city,[day indexes]],…] per group) tells which
+// city each day belongs to; a day listed under two cities is a travel day and reads 「甲→乙」.
+function citiesOfDay(index){
+  const groups=[];
+  for(const places of trip.dateRows) for(const [city,indices] of places) if(indices.includes(index)) groups.push([city,indices]);
+  const order=([,indices])=>indices.includes(index-1)?0:indices.includes(index+1)?2:1;
+  const names=groups.map((group,n)=>[order(group),n,group[0]]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
+  const cities=[...new Set(names)];
+  return cities.length?cities:[trip.days[index].city];
 }
+const cityTint=new Map();
+const calendarCells=(()=>{
+  const dayOf=new Map(trip.days.map((day,i)=>[day.date,i]));
+  const monday=date=>(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;
+  const step=(date,n)=>new Date(new Date(date+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+  const dates=trip.days.map(day=>day.date).sort();
+  const first=dates[0], last=dates[dates.length-1];
+  const cells=[];
+  for(let n=0;n<monday(first);n++) cells.push(null);
+  for(let date=first;date<=last;date=step(date,1)) cells.push(dayOf.has(date)?dayOf.get(date):null);
+  while(cells.length%7) cells.push(null);
+  return cells;
+})();
+const calendar=$('date-list');
+for(const name of '一二三四五六日') calendar.append(add('span',name,'cal-weekday'));
+calendar.lastElementChild.classList.add('cal-weekday-end');
+calendar.children[5].classList.add('cal-weekday-end');
+let previousMonth='';
+for(const i of calendarCells){
+  if(i===null){
+    const blank=add('span',null,'cal-blank');
+    blank.setAttribute('aria-hidden','true');
+    calendar.append(blank);
+    continue;
+  }
+  const day=trip.days[i];
+  const cities=citiesOfDay(i);
+  for(const city of cities) if(!cityTint.has(city)) cityTint.set(city,cityTint.size%6);
+  const month=day.date.slice(5,7);
+  const link=anchor(null,'#'+day.date,'cal-day');
+  link.dataset.date=day.date;
+  link.setAttribute('aria-label',cities.join('到')+' '+dateLabel(day.date)+' '+day.title);
+  link.append(add('strong',month!==previousMonth?fmt(day.date).replace(/(^|\/)0/g,'$1'):String(+day.date.slice(8)),'cal-num'));
+  previousMonth=month;
+  const place=add('small',null,'cal-city');
+  for(const city of cities) place.append(add('span',(place.childElementCount?'→':'')+city));
+  link.append(place);
+  const tints=cities.map(city=>'var(--tint-'+cityTint.get(city)+')');
+  link.style.setProperty('--cell-bg',tints.length>1?'linear-gradient(135deg,'+tints[0]+' 50%,'+tints[tints.length-1]+' 50%)':tints[0]);
+  if(cities.length>1) link.classList.add('cal-change');
+  calendar.append(link);
+  dateLinks.set(i,[link]);
+}
+
+// Back-to-top button: shows once the calendar has scrolled away, and sits above the footer instead of over it.
+const toTop=$('to-top');
+let toTopQueued=false;
+function placeToTop(){
+  toTopQueued=false;
+  const away=$('dates').getBoundingClientRect().bottom<0;
+  toTop.hidden=!away;
+  const footerTop=document.querySelector('footer').getBoundingClientRect().top;
+  toTop.style.setProperty('--lift',Math.max(0,window.innerHeight-footerTop)+'px');
+}
+const queueToTop=()=>{ if(!toTopQueued){ toTopQueued=true; requestAnimationFrame(placeToTop); } };
+window.addEventListener('scroll',queueToTop,{passive:true});
+window.addEventListener('resize',queueToTop);
+toTop.addEventListener('click',()=>{
+  const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0,behavior:calm?'instant':'smooth'});
+});
+placeToTop();
 
 function routeUrl(origin,destination){
   return 'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin,destination,travelmode:'transit'});
