@@ -1,0 +1,83 @@
+/* 今日行程 panel (mobile portrait first). Kept in its own file so other style work in pnm.css does not collide.
+   Spacing follows a 4/8px rhythm; body text 16px, secondary text 14px, tap targets 44px or more. */
+.tp{--tp-card:#fffdf7;--tp-line:#d9d2e7;--tp-ink:#36334a;--tp-muted:#5d5470;--tp-accent:#554475;--tp-tint:#efe6fa;margin:0 0 24px;font-size:16px;line-height:24px;color:var(--tp-ink)}
+.tp *{min-width:0}
+.tp-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 8px}
+.tp-header h2{font-size:24px;line-height:32px;margin:0}
+.tp-daynote{margin:0 0 12px;padding:12px 16px;border:1px dashed #cdbfe2;border-radius:16px;background:#fff6d8;font-size:16px}
+.tp-sub{display:block;font-size:14px;line-height:20px;color:var(--tp-muted)}
+.tp-label{display:block;font-size:14px;line-height:20px;font-weight:700;color:var(--tp-accent);margin:0 0 4px}
+.tp-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 16px;border:1px solid #d8c98f;border-radius:12px;background:#faf4d3;color:#463a32;font-size:16px;line-height:24px;font-weight:700;text-decoration:none;overflow-wrap:anywhere;text-align:center}
+.tp-btn:hover{background:#f5edb8}
+.tp-btn[data-kind="車票"]{background:#e8f3fb;border-color:#b9d4e8}
+.tp-btn[data-kind="餐廳"]{background:#f6e9fb;border-color:#d8bfe6}
+.tp-btn[data-kind="住宿"]{background:#e6f1e0;border-color:#b8d3ab}
+.tp-jump{min-height:44px;font-size:14px}
+.tp-item[data-type=ticket]{--tp-item:#dceefa;background:#f3f9fd;border-color:#b9d4e8}
+.tp-strip-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.tp-strip-jump{min-height:56px;padding:8px 12px;border:1px solid #c6dcec;border-radius:12px;background:#fffdf7;text-align:left;font:inherit;color:inherit;display:grid;gap:0}
+.tp-strip-jump strong{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-strip-open{min-width:44px;padding:8px 12px}
+.tp-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tp-item{--tp-item:#efe6fa;background:var(--tp-card);border:1px solid var(--tp-line);border-radius:16px;overflow:hidden;box-shadow:0 2px 6px rgba(85,68,117,.07);scroll-margin-top:136px}
+.tp-item[data-type=transport]{--tp-item:#dceefa}
+.tp-item[data-type=stay]{--tp-item:#e3f0d8}
+.tp-item[data-type=meal]{--tp-item:#fde7e0}
+.tp-item[data-type=sight]{--tp-item:#fff1c5}
+.tp-item[data-type=prep]{--tp-item:#ece9f2}
+.tp-item.is-open{border-color:#a99bc7;box-shadow:0 4px 14px rgba(85,68,117,.14)}
+.tp-item[data-next=true]{border-color:#8a74b8}
+.tp-item.is-done{opacity:.72}
+.tp-head{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:12px;align-items:start;width:100%;min-height:64px;padding:12px;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+.tp-head.tp-static{grid-template-columns:44px minmax(0,1fr);min-height:0}
+.tp-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--tp-item);font-size:22px;line-height:1}
+.tp-main{display:block;min-width:0}
+.tp-time{display:block;font-size:14px;line-height:20px;color:var(--tp-muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tp-name{display:block;font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.tp-meta:empty{display:none}
+.tp-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border:1px solid #d9d2e7;border-radius:999px;background:#f6f1fc;font-size:14px;line-height:20px;color:var(--tp-accent)}
+.tp-chip-est{background:#fff1c5;border-color:#e3cd86;color:#4b3b12}
+.tp-chip-next{background:#554475;border-color:#554475;color:#fff;font-weight:700}
+.tp-chev{align-self:center;justify-self:center;width:10px;height:10px;border-right:2px solid var(--tp-accent);border-bottom:2px solid var(--tp-accent);transform:rotate(45deg);transition:transform .25s ease;margin-top:-4px}
+.is-open>.tp-head .tp-chev{transform:rotate(-135deg);margin-top:4px}
+.tp-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s ease,opacity .2s ease,visibility 0s linear .3s}
+.is-open>.tp-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .3s ease,opacity .25s ease .05s,visibility 0s}
+.tp-inner{overflow:hidden;min-height:0}
+.tp-pad{display:grid;gap:12px;padding:4px 12px 16px;border-top:1px dashed var(--tp-line);margin:0 12px;padding-inline:0;padding-top:12px}
+.tp-note{font-size:14px;line-height:20px;color:var(--tp-muted);white-space:pre-line}
+.tp-route,.tp-stay,.tp-spot,.tp-boarding{display:grid;gap:4px;padding:12px;border:1px solid var(--tp-line);border-radius:12px;background:#fbf8ff;justify-items:start}
+.tp-route-title{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-route p,.tp-stay p,.tp-spot p{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-route .tp-btn,.tp-actions .tp-btn{margin-top:4px}
+.tp-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tp-times{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700}
+.tp-status{font-weight:700;color:var(--tp-accent)}
+.tp-est{display:grid;gap:0;width:100%;padding:8px 12px;border:1px solid #e3cd86;border-radius:12px;background:#fff1c5;color:#4b3b12}
+.tp-est strong{font-size:16px;line-height:24px}
+.tp-est span{font-size:16px;line-height:24px}
+.tp-ticket-list{display:grid;gap:8px}
+.tp-ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:12px;border:1px solid #d8c98f;border-radius:12px;background:#faf4d3;color:#463a32;text-decoration:none}
+.tp-ticket[data-kind="車票"]{background:#e8f3fb;border-color:#b9d4e8}
+.tp-ticket[data-kind="餐廳"]{background:#f6e9fb;border-color:#d8bfe6}
+.tp-ticket[data-kind="住宿"]{background:#e6f1e0;border-color:#b8d3ab}
+.tp-ticket-text{display:grid;gap:0;min-width:0}
+.tp-ticket-text strong{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-leg{color:#4a4160}
+.tp-go{font-size:20px;font-weight:700}
+.tp-more{border:1px solid var(--tp-line);border-radius:12px;background:#fbf8ff}
+.tp-more>summary{display:flex;align-items:center;min-height:44px;padding:8px 12px;font-weight:700;color:var(--tp-accent);cursor:pointer}
+.tp-more>.tp-boarding{border:0;border-top:1px dashed var(--tp-line);border-radius:0;background:transparent;width:100%}
+.tp-boarding ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.tp-body .checkin-reminder{margin:0;padding:12px;border-radius:12px;font-size:16px}
+.tp-body .checkin-reminder h3{font-size:16px;line-height:24px}
+.tp-body .checkin-state,.tp-body .booking-field small,.tp-body .fine{font-size:14px}
+.tp-body .checkin-actions{gap:8px}
+.tp-body .checkin-actions .file,.tp-body .booking-copy{min-height:44px;font-size:16px;padding:8px 12px;border-radius:12px}
+.tp-body .booking-credentials{margin:0;padding-top:0;border-top:0}
+.tp-body .booking-credentials>summary{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--tp-line);border-radius:12px;background:#fbf8ff;font-weight:700;color:var(--tp-accent)}
+.tp-body .booking-fields{padding-top:8px}
+.tp-body .booking-field label{font-size:14px}
+.tp-body .booking-value{font-size:16px}
+@media(min-width:700px){.tp-list,.tp-strip,.tp-daynote{max-width:720px}}
+@media(prefers-reduced-motion:reduce){.tp-body,.is-open>.tp-body,.tp-chev{transition:none!important}}
