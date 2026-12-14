@@ -19,6 +19,20 @@
 .cover-image{border:1px solid #c8c6e5;border-radius:16px;overflow:hidden;background:#e2eef9;position:relative;box-shadow:0 5px 0 #dcd5ef}
 .cover-image img{position:static;inset:auto;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;object-position:center;z-index:auto}
 .wedding-art{width:clamp(83px,24vw,190px);position:absolute;top:.3rem;right:.55rem;z-index:0;filter:drop-shadow(0 5px 7px #62538624)}
+.cover.wedding-cover .couple-avatar{width:clamp(84px,24vw,128px);height:auto;aspect-ratio:1;max-width:none;object-fit:cover;border-radius:50%;position:absolute;inset:.55rem .7rem auto auto;z-index:0;border:3px solid #fffaf0;background:#fffaf0;box-shadow:0 6px 14px #4a3f6a33}
+.couple-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline-offset:-3px}
+.couple-track::-webkit-scrollbar{display:none}
+.couple-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.cover-image .couple-track img{object-fit:cover;object-position:center 40%;user-select:none;-webkit-user-select:none}
+.couple-dots{position:absolute;left:50%;bottom:.15rem;transform:translateX(-50%);display:flex;gap:0;padding:0 .2rem;border-radius:999px;background:#2b233c33;backdrop-filter:blur(2px)}
+.couple-dot{width:24px;height:24px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.couple-dot::before{content:"";width:6px;height:6px;border-radius:3px;background:#fffaf099;transition:width .2s,background .2s}
+.couple-dot[aria-current=true]::before{width:13px;background:#fff;box-shadow:0 0 3px #0003}
+.couple-dot:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:50%}
+.couple-arrow{display:none;position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid #fffaf0cc;background:#2b233c80;color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;padding:0 0 .15rem}
+.couple-arrow.prev{left:.5rem}.couple-arrow.next{right:.5rem}
+.couple-arrow:disabled{opacity:0;pointer-events:none}
+@media(min-width:740px),(hover:hover) and (pointer:fine){.couple-arrow{display:block}}
 .cover-attribution{margin:-.87rem 0 1.35rem}
 .cover-shade{background:linear-gradient(0deg,#262039df,rgba(40,38,63,.34) 68%,transparent)}
 .wedding-sparkle{animation:glimmer 3.4s ease-in-out infinite alternate;transform-origin:center}
@@ -68,6 +82,7 @@
  .cover.wedding-cover{grid-template-columns:minmax(0,.73fr) minmax(0,1fr);align-items:center;gap:1.35rem;padding:1.8rem 2.1rem 1.8rem 1.9rem;min-height:375px}
  .cover.wedding-cover figcaption{padding:0 .35rem 0 0}
  .wedding-art{width:clamp(86px,10vw,132px);right:auto;left:28%;top:.3rem;bottom:auto;z-index:0;pointer-events:none}
+ .cover.wedding-cover .couple-avatar{width:clamp(86px,10vw,132px);right:auto;left:28%;top:.55rem;pointer-events:none}
  .cover-image{margin-bottom:.65rem}
  .cover-image img{aspect-ratio:16 / 9}
 
