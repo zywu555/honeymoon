@@ -29,7 +29,7 @@ const scripts=[
   await text('src/config.js'),
   await text('src/google-drive.js'),
   await text('src/offline.js'),
-  'function startTrip(trip){\nconst souvenirPhotos='+JSON.stringify(souvenirPhotos)+';\n'+await text('src/products.js')+'\n'+await text('src/dish-photos.js')+'\n'+await text('src/today.js')+'\n'+await text('src/app.js')+'\n'+await text('src/tips.js')+'\n'+await text('src/stays.js')+'\n}',
+  'function startTrip(trip){\nconst souvenirPhotos='+JSON.stringify(souvenirPhotos)+';\n'+await text('src/products.js')+'\n'+await text('src/dish-photos.js')+'\n'+await text('src/today.js')+'\n'+await text('src/p2p.js')+'\n'+await text('src/app.js')+'\n'+await text('src/tips.js')+'\n'+await text('src/stays.js')+'\n}',
   await text('src/loader.js'),
 ].join('\n');
 const [weddingMarkup,fontLicense,tipsMarkup]=await Promise.all(['src/wedding.svg','assets/fonts/OFL.txt','src/tips.html'].map(text));
