@@ -26,7 +26,7 @@ function tpWindow(time){
   return null;
 }
 const tpWords=text=>new Set((String(text).match(/[A-Za-z]\d+|[A-Za-zÀ-ž]{3,}/g)||[]).map(w=>w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
-const tpShort=text=>text.length>20?text.slice(0,20)+'…':text;
+const tpShort=(text,max=20)=>text.length>max?text.slice(0,max)+'…':text;
 function tpType(ev){
   if(ev.kind==='住宿') return 'stay';
   if(ev.kind==='交通') return 'transport';
@@ -155,7 +155,7 @@ function tpBuild(index){
   const date=day.date;
   const items=day.events.map((ev,i)=>({ev,i,type:tpType(ev),tickets:[],routes:[],stays:[],spots:[],flight:false,missingStay:false,clock:tpClock(ev.time)}));
   const leg=item=>(item.ev?item.ev.time+'　'+tpShort(item.ev.text):item.title);
-  const ticket=(item,label,url,kind,detail)=>{ const t={label,url,kind,detail,leg:leg(item),item}; item.tickets.push(t); return t; };
+  const ticket=(item,label,url,kind,detail)=>{ const t={label,url,kind,detail,leg:leg(item),legLong:item.ev?item.ev.time+'　'+tpShort(item.ev.text,30):item.title,item}; item.tickets.push(t); return t; };
   for(const item of items) for(const link of item.ev.links){
     const detail=link.detail?link.detail:link.label.includes('WESTbahn')?'10:37–12:22':link.label.includes('ÖBB')?'Hallstatt → Attnang-Puchheim':(link.kind==='車票'?item.ev.time:'');
     ticket(item,link.label,link.url,link.kind,detail);
@@ -362,7 +362,8 @@ function renderTodayPanel(index){
         const jumpButton=add('button',null,'tp-strip-jump');
         jumpButton.type='button';
         const legLine=add('span',null,'tp-sub');
-        legLine.append(add('span','對應：','tp-leg-prefix'),t.leg);
+        // B shows up to 30 characters of the matching event; the smaller type there leaves room for it.
+        legLine.append(add('span','對應：','tp-leg-prefix'),groups.dataset.layout==='cols'?t.legLong:t.leg);
         jumpButton.append(add('strong',t.label),legLine);
         jumpButton.addEventListener('click',()=>tpOpen(list,t.item.node,true,true));
         const open=anchor('',t.url,'tp-btn tp-strip-open',true);
