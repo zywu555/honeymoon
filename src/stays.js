@@ -5,17 +5,11 @@ const stayMapUrl=stay=>'https://www.google.com/maps/search/?api=1&query='+encode
 const stayTimes=stay=>[stay.checkin&&'入住 '+stay.checkin,stay.checkout&&'退房 '+stay.checkout].filter(Boolean).join('　');
 // 設備與備品: roomType and amenities come from 行程.json stays[] (Drive), never from this repo.
 // amenities[key] = {status:'有'|'沒有'|'要問', short?}. 沒有 also covers "not listed" (bring your own). Anything else is 要問, so nothing is guessed.
-// Two compact layouts for review: ?amen=a (default, three text lines) and ?amen=b (one icon row).
+// Shown as one compact icon grid per card (✓ 有 / ✗ 沒寫，自己帶 / ? 要問), with one shared legend above the list.
 const AMEN_ITEMS=[['fridge','冰箱'],['microwave','微波爐'],['washer','洗衣機'],['luggage','寄放行李'],['cooking','自己煮'],['bath','沐浴洗髮'],['hairdryer','吹風機'],['slippers','拖鞋'],['toothbrush','牙刷牙膏'],['heating','暖氣']];
 const AMEN_STATUS={'有':['yes','✓'],'沒有':['no','✗'],'要問':['ask','?']};
-const AMEN_LAYOUT=new URLSearchParams(location.search).get('amen')==='b'?'b':'a';
 const amenInfo=(stay,key)=>{
-  const list=stay.amenities||{};
-  if(key==='bath' && !list.bath && (list.bodywash||list.shampoo)){
-    const parts=[amenInfo(stay,'bodywash'),amenInfo(stay,'shampoo')];
-    return {status:parts.some(p=>p.status==='要問')?'要問':parts.every(p=>p.status==='有')?'有':'沒有'};
-  }
-  const info=list[key]||{};
+  const info=stay.amenities?.[key]||{};
   return {...info,status:AMEN_STATUS[info.status]?info.status:'要問'};
 };
 const hasAmen=stay=>!!stay.amenities && typeof stay.amenities==='object';
@@ -58,20 +52,7 @@ function roomLine(stay){
   line.append(add('span','房型','stay-room-tag'),document.createTextNode(room.zh+(room.note?'・'+room.note:'')));
   return line;
 }
-function amenLines(stay){
-  const groups=amenGroups(stay);
-  const box=add('dl',null,'amen-a');
-  for(const [status,label,cls] of [['有','有','yes'],['沒有','自己帶','no'],['要問','要問','ask']]){
-    const items=groups[status];
-    if(!items.length) continue;
-    const dd=add('dd');
-    if(status==='要問') dd.append(...items.map(item=>add('span',item,'amen-tag')));
-    else dd.textContent=items.join('、');
-    box.append(add('dt',label,'amen-k amen-'+cls),dd);
-  }
-  return box;
-}
-function amenIcons(stay){
+function amenBlock(stay){
   const list=add('ul',null,'amen-b');
   for(const [key,label] of AMEN_ITEMS){
     const {status}=amenInfo(stay,key);
@@ -83,7 +64,6 @@ function amenIcons(stay){
   }
   return list;
 }
-const amenBlock=stay=>AMEN_LAYOUT==='b'?amenIcons(stay):amenLines(stay);
 function fillAsk(box){
   box.replaceChildren();
   const rows=[...trip.stays].sort((a,b)=>a.start.localeCompare(b.start)).filter(hasAmen)
@@ -166,11 +146,7 @@ function stayTable(rows){
 }
 function amenLegend(){
   const box=add('p',null,'amen-legend');
-  if(AMEN_LAYOUT==='b'){
-    box.append(add('b','✓','amen-yes'),' 有　',add('b','✗','amen-no'),' 沒寫，自己帶　',add('b','?','amen-ask'),' 要問飯店');
-  } else {
-    box.append('設備依 Booking 訂單與房型頁；',add('span','要問','amen-tag'),' 是沒寫的，入住前問飯店。');
-  }
+  box.append(add('b','✓','amen-yes'),' 有　',add('b','✗','amen-no'),' 沒寫，自己帶　',add('b','?','amen-ask'),' 要問飯店');
   return box;
 }
 (function renderStays(){
