@@ -427,14 +427,39 @@ function menuCard(name,menu) {
   const card=add('article',null,'card detail-card');
   const list=add('ul',null,'dishes');
   card.append(add('h3',name),add('p',menu.time,'menu-meta'),list);
+  const credits=[];
   for(const [mark,zh,en,local,price] of menu.dishes) {
     const item=add('li');
+    const photo=dishPhotos[name+'|'+zh];
+    if(photo) {
+      const [file,author,license,page,generic]=photo;
+      const img=document.createElement('img');
+      img.src='dishes/t-'+file; img.alt=zh; img.loading='lazy'; img.width=72; img.height=72; img.className='dish-photo';
+      const link=anchor('', 'dishes/'+file, 'dish-photo-link', true);
+      link.setAttribute('aria-label',zh+'　放大看照片');
+      link.append(img);
+      item.classList.add('has-photo');
+      item.append(link);
+      credits.push([zh,author,license,page,generic]);
+    }
     const descriptions=add('div');
     const title=add('strong');
     title.append(add('span',mark,'dish-mark'),document.createTextNode(zh));
     descriptions.append(title,add('small',en),add('small',local));
     item.append(descriptions,add('span',price,'price'));
     list.append(item);
+  }
+  if(credits.length) {
+    const sources=add('details',null,'dish-credits');
+    sources.append(add('summary','照片來源（'+credits.length+'）','fine'));
+    const lines=add('ul',null,'fine');
+    for(const [zh,author,license,page,generic] of credits) {
+      const line=add('li');
+      line.append(document.createTextNode(zh+'：'+(generic?'示意圖，':'')+(author||'作者不詳')+' · '+license+' · '),anchor('Wikimedia Commons',page,'',true));
+      lines.append(line);
+    }
+    sources.append(lines);
+    card.append(sources);
   }
   if(menu.info) {
     const [fee,note,refs]=menu.info;
