@@ -161,3 +161,48 @@
 .tt-count[data-state=past]{background:#b3261e;border-color:#b3261e;color:#fff}
 .cover .tt-count{margin:8px 0 0;max-width:100%}
 @media print{.tt{break-inside:avoid;background:none}.tt-last{background:none;color:#000;border:1px solid #000}.tt-count{display:none}.tt-more summary{min-height:0}}
+/* 點對點一日總覽: one vertical timeline, stops as nodes and the way between them as connectors (src/p2p.js). */
+.p2p-switch{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border:1px solid #cdbfe2;border-radius:14px;background:#f3eefb;max-width:100%}
+.p2p-tab{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--tp-accent);font:inherit;font-size:16px;white-space:nowrap}
+.p2p-tab[aria-pressed=true]{background:var(--tp-accent);color:#fff;font-weight:700}
+.tp[data-view=list] .p2p{display:none}
+.tp[data-view=p2p] .tp-list{display:none}
+.p2p{margin:0 0 16px}
+.p2p-list{--p2p-rail:#b9a8d8;list-style:none;margin:0;padding:0;position:relative;display:grid;gap:0}
+.p2p-list::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;border-left:3px dotted var(--p2p-rail)}
+.p2p-node{--tp-item:#efe6fa;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.p2p-node[data-kind=ride]{--tp-item:#dceefa}
+.p2p-node[data-type=meal]{--tp-item:#fde7e0}
+.p2p-node[data-type=sight]{--tp-item:#fff1c5}
+.p2p-node[data-type=stay],.p2p-node[data-kind^=stay]{--tp-item:#e3f0d8}
+.p2p-node[data-kind=prep]{--tp-item:#ece9f2}
+.p2p-dot{position:relative;display:grid;place-items:center;width:44px;height:44px;border:2px solid #fffdf7;border-radius:50%;background:var(--tp-item);font-size:22px;line-height:1;box-shadow:0 0 0 1px var(--tp-line)}
+.p2p-card{min-width:0;padding:8px 12px;border:1px solid var(--tp-line);border-radius:14px;background:var(--tp-card);box-shadow:0 2px 6px rgba(85,68,117,.07)}
+.p2p-node[data-kind=prep] .p2p-card{background:transparent;box-shadow:none;border-style:dashed}
+.p2p-node[data-kind=ride] .p2p-card{border-color:#b9d4e8;background:#f3f9fd}
+.p2p-node[data-kind^=stay] .p2p-card{border-color:#b8d3ab;background:#f6fbf1}
+.p2p-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.p2p-when{font-size:14px;line-height:20px;color:var(--tp-muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.p2p-must{padding:0 8px;border-radius:999px;background:#554475;color:#fff;font-size:12px;line-height:18px}
+.p2p-name{display:block;font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.p2p-sub{font-size:14px;line-height:20px;color:var(--tp-muted);overflow-wrap:anywhere;margin:2px 0 0}
+.p2p-chips{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 0}
+.p2p-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0 4px;min-height:28px;padding:0 8px;border:1px solid #d9d2e7;border-radius:999px;background:#f6f1fc;font-size:14px;line-height:20px;color:var(--tp-accent);overflow-wrap:anywhere}
+.p2p-stay-chip{background:#e6f1e0;border-color:#b8d3ab;color:#2f4a24}
+.p2p-todo{border-style:dashed;background:#fff6d8;border-color:#d8c98f;color:#6b5314}
+.p2p-chip .p2p-todo{border:0;background:none;padding:0}
+.p2p-leg{margin:8px 0 0;padding:8px 0 0;border-top:1px dashed var(--tp-line)}
+.p2p-leg:first-of-type{margin-top:4px}
+.p2p-ft{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--tp-ink);overflow-wrap:anywhere}
+.p2p-time{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--tp-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.p2p-time.is-todo{color:#6b5314}
+.p2p-how{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--tp-muted);overflow-wrap:anywhere}
+.p2p-gapnote{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--tp-muted)}
+.p2p-link{position:relative;margin:0;padding:6px 0 6px 56px;list-style:none}
+.p2p-link-body{padding:4px 12px 8px;border-left:4px solid #cdbfe2;border-radius:2px 12px 12px 2px;background:#f3eefb}
+.p2p-link .p2p-leg{margin:0;padding:4px 0 0;border:0}
+.p2p-link .p2p-leg+.p2p-leg{margin-top:6px;padding-top:6px;border-top:1px dashed #cdbfe2}
+.p2p-link .p2p-chips{margin:0}
+.p2p-extra{margin:12px 0 0;padding:8px 12px;border:1px dashed #d8c98f;border-radius:12px;background:#fff6d8}
+@media(prefers-reduced-motion:reduce){.p2p-tab{transition:none}}
+

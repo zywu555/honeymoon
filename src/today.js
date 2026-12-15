@@ -337,12 +337,15 @@ function renderTodayPanel(index){
   jump.type='button';
   head.append(jump);
   panel.append(head);
+  const p2pOn=P2P_PILOT.has(date) || new URLSearchParams(location.search).get('p2p')==='all';
   const currency=tpDayCurrency(index);
   if(currency) panel.append(add('p',currency,'tp-currency'));
   const transit=ttBlock(index);
   if(transit) panel.append(transit);
   if(day.note) panel.append(add('p',day.note,'tp-daynote'));
   const list=add('ol',null,'tp-list');
+  const p2p=p2pOn?p2pView(index):null;
+  if(p2p) panel.append(p2pSwitch(panel,list,p2p));
   const nodes=[];
   let cursor=0;
   let now=null;
@@ -412,6 +415,7 @@ function renderTodayPanel(index){
     list.prepend(strip);
   }
   panel.append(list);
+  if(p2p) panel.append(p2p);
   panel.jump=jump;
   return panel;
 }
