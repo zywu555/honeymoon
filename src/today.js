@@ -47,6 +47,22 @@ function tpLink(label,url,kind){
   if(kind) node.dataset.kind=kind;
   return node;
 }
+// 今日票券與訂位 is split into three groups by the same ticket kind that colours the 開啟 button:
+// 車票 (blue: trains, flights, ferries) → 交通, 住宿 (green: check-in / check-out) → 住宿, everything else
+// (餐廳 pink, 活動／景點 yellow) → 景點・餐廳.
+const TP_TICKET_GROUPS=[
+  {key:'transport',title:'交通',icon:'🚆'},
+  {key:'sight',title:'景點・餐廳',icon:'🎟️'},
+  {key:'stay',title:'住宿',icon:'🏨'},
+];
+const tpTicketGroup=ticket=>ticket.kind==='車票'?'transport':ticket.kind==='住宿'?'stay':'sight';
+// Phone layout of the three groups. 'stack' (A, default): groups one under another; 'cols' (B): three narrow
+// columns on phones too. Desktop (900px and up) always shows three columns. ?tickets=cols or ?tickets=stack overrides.
+const TP_TICKET_LAYOUT='stack';
+function tpTicketLayout(){
+  const wanted=new URLSearchParams(location.search).get('tickets');
+  return wanted==='cols' || wanted==='stack'?wanted:TP_TICKET_LAYOUT;
+}
 function tpTicket(ticket){
   const node=anchor('',ticket.url,'tp-ticket',true);
   if(ticket.kind) node.dataset.kind=ticket.kind;
@@ -306,21 +322,36 @@ function renderTodayPanel(index){
   const tickets=items.flatMap(item=>item.tickets);
   if(tickets.length){
     const pad=add('div',null,'tp-pad');
-    const names=[];
-    for(const t of tickets){
-      const row=add('div',null,'tp-strip-row');
-      const jumpButton=add('button',null,'tp-strip-jump');
-      jumpButton.type='button';
-      jumpButton.append(add('strong',t.label),add('span','對應：'+t.leg,'tp-sub'));
-      jumpButton.addEventListener('click',()=>tpOpen(list,t.item.node,true,true));
-      const open=anchor('開啟 ↗',t.url,'tp-btn tp-strip-open',true);
-      open.setAttribute('aria-label','開啟 '+t.label);
-      if(t.kind) open.dataset.kind=t.kind;
-      row.append(jumpButton,open);
-      pad.append(row);
+    const groups=add('div',null,'tp-groups');
+    groups.dataset.layout=tpTicketLayout();
+    for(const group of TP_TICKET_GROUPS){
+      const members=tickets.filter(t=>tpTicketGroup(t)===group.key);
+      if(!members.length) continue;
+      const section=add('section',null,'tp-group');
+      section.dataset.group=group.key;
+      const title=add('h3',null,'tp-group-title');
+      title.append(add('span',group.icon+' '+group.title),add('span',String(members.length),'tp-group-count'));
+      title.setAttribute('aria-label',group.title+' '+members.length+' 份');
+      section.append(title);
+      for(const t of members){
+        const row=add('div',null,'tp-strip-row');
+        const jumpButton=add('button',null,'tp-strip-jump');
+        jumpButton.type='button';
+        jumpButton.append(add('strong',t.label),add('span','對應：'+t.leg,'tp-sub'));
+        jumpButton.addEventListener('click',()=>tpOpen(list,t.item.node,true,true));
+        const open=anchor('',t.url,'tp-btn tp-strip-open',true);
+        open.append(add('span','開啟','tp-open-word'),add('span','↗','tp-open-icon'));
+        open.setAttribute('aria-label','開啟 '+t.label);
+        if(t.kind) open.dataset.kind=t.kind;
+        row.append(jumpButton,open);
+        section.append(row);
+      }
+      groups.append(section);
     }
+    pad.append(groups);
     const strip=tpShell(list,'tp-'+index+'-tickets','ticket','🎫','','今日票券與訂位 · '+tickets.length+' 份',add('span',null,'tp-meta'),pad);
     strip.classList.add('tp-strip');
+    strip.dataset.layout=groups.dataset.layout;
     list.prepend(strip);
   }
   panel.append(list);

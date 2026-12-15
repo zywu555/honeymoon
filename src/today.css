@@ -79,5 +79,32 @@
 .tp-body .booking-fields{padding-top:8px}
 .tp-body .booking-field label{font-size:14px}
 .tp-body .booking-value{font-size:16px}
+/* 今日票券與訂位 split into 交通／景點・餐廳／住宿. A (data-layout=stack): groups stacked on phones.
+   B (data-layout=cols): three narrow columns on phones too, with the 開啟 button shrunk to an icon under each card.
+   900px and up: three columns in both layouts. Empty groups are never rendered, so the columns follow the group count. */
+.tp-groups{display:grid;gap:16px}
+.tp-group{display:grid;gap:8px;align-content:start;min-width:0}
+.tp-group-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-size:14px;line-height:20px;font-weight:700;color:var(--tp-accent)}
+.tp-group-count{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 6px;border-radius:999px;background:#dceefa;color:var(--tp-ink);font-size:12px;line-height:20px;font-variant-numeric:tabular-nums}
+.tp-group[data-group=sight] .tp-group-count{background:#fff1c5}
+.tp-group[data-group=stay] .tp-group-count{background:#e3f0d8}
+@media(max-width:899.98px){
+  .tp-strip[data-layout=cols] .tp-pad{margin:0 6px}
+  .tp-groups[data-layout=cols]{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .tp-groups[data-layout=cols] .tp-group{gap:6px}
+  .tp-groups[data-layout=cols] .tp-group-title{gap:2px 4px;font-size:13px;line-height:18px}
+  .tp-groups[data-layout=cols] .tp-group-count{min-width:20px;height:18px;padding:0 4px;font-size:11px;line-height:18px}
+  .tp-groups[data-layout=cols] .tp-strip-row{grid-template-columns:minmax(0,1fr);gap:0}
+  .tp-groups[data-layout=cols] .tp-strip-jump{min-height:0;padding:6px;border-radius:10px 10px 0 0;border-bottom:0}
+  .tp-groups[data-layout=cols] .tp-strip-jump strong{font-size:13px;line-height:18px}
+  .tp-groups[data-layout=cols] .tp-strip-jump .tp-sub{font-size:11px;line-height:15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .tp-groups[data-layout=cols] .tp-strip-open{width:100%;min-width:0;min-height:40px;padding:4px;border-radius:0 0 10px 10px;font-size:16px;line-height:20px}
+  .tp-groups[data-layout=cols] .tp-open-word{display:none}
+}
+@media(min-width:900px){
+  .tp .tp-list,.tp .tp-strip{max-width:none}
+  .tp-list>.tp-item:not(.tp-strip){max-width:720px}
+  .tp-groups{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+}
 @media(min-width:700px){.tp-list,.tp-strip,.tp-daynote{max-width:720px}}
 @media(prefers-reduced-motion:reduce){.tp-body,.is-open>.tp-body,.tp-chev{transition:none!important}}
