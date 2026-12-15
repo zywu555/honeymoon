@@ -109,6 +109,8 @@ function countDown() {
 }
 countDown();
 setInterval(countDown,30_000);
+ttHome();
+setInterval(ttHome,5*60_000);
 
 function flightTicketLinks() {
   const links=add('div',null,'flight-ticket-links');
