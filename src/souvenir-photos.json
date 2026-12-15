@@ -19,13 +19,13 @@
  },
  "swarovski": {
   "asset": "swarovski.webp",
-  "label": "SWAROVSKI 門市外觀（照片攝於布達佩斯 Váci utca）",
-  "source": "https://commons.wikimedia.org/wiki/File:Budapest,_house_11a_V%C3%A1ci_utca_(SWAROVSKI_BOUTIQUE).jpg",
-  "credit": "Dguendel",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "commonsFile": "File:Budapest, house 11a Váci utca (SWAROVSKI BOUTIQUE).jpg"
- },
+  "label": "SWAROVSKI 門市外觀（照片攝於布拉格 Malé náměstí）",
+  "source": "https://commons.wikimedia.org/wiki/File:Swarowski-Прага.jpg",
+  "credit": "ГП",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Swarowski-Прага.jpg"
+},
  "stone": {
   "asset": "stone.webp",
   "label": "Vltavín · 捷克隕石原石（Besednice 產）",
