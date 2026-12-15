@@ -222,6 +222,3 @@ footer .foot-links a{display:inline-flex;align-items:center;min-height:44px}
 @media print{.to-top{display:none}}
 /* Header at 320–360px: shrink title and menu a little so 「A&B 蜜月旅行」 fits without clipping (6 menu links incl. 必讀) */
 @media(max-width:360px){.wordmark{font-size:.86rem;gap:.2em}.mast{gap:.15rem}.mast nav a{padding-inline:.1rem;font-size:.72rem}}
-/* Hero photo at the top of the home page (from Drive after sign-in): 4:3 box reserved up front, no layout shift */
-.hero-photo{margin:0 0 1rem;aspect-ratio:4 / 3;border-radius:24px;overflow:hidden;border:1px solid #ddd5ea;background:#e2eef9;box-shadow:0 5px 0 #dcd5ef}
-.hero-photo img{display:block;width:100%;height:100%;object-fit:cover}

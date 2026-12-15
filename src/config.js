@@ -20,6 +20,6 @@ window.SITE_CONFIG = {
   // Cover carousel, in this order; any that exist are shown.
   coupleCovers: ['封面合照.webp', '封面合照2.webp', '封面合照3.webp', '封面合照4.webp'],
   coupleAvatar: '合照頭像.webp',
-  // Hero photo at the top of the home page, shown only after sign-in. The file lives in Drive 照片/ (never in this repo).
+  // First slide of the cover carousel (what shows on open), if it exists in Drive 照片/ (never in this repo).
   heroPhoto: '蜜月封面.jpg',
 };
