@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 // Serves dist/ like GitHub Pages does (page, font file and service worker).
 const dist=fileURLToPath(new URL('../dist/',import.meta.url));
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.woff2':'font/woff2','.webp':'image/webp'};
 const port=Number(process.env.PORT || 3000);
 const host=process.env.HOST || '127.0.0.1';
 createServer(async(req,res)=>{

@@ -17,11 +17,19 @@ const css=Object.fromEntries(await Promise.all([
 // Made by scripts/subset-font.py from assets/fonts/Huninn-Regular.ttf.
 const font=await readFile(resolve(root,'assets/fonts/Huninn-subset.woff2'));
 const fontUrl='fonts/huninn-'+hash(font)+'.woff2';
+// Stock souvenir photos (Wikimedia Commons, see assets/souvenirs/CREDITS.md). They are shown only when Drive has no
+// photo of its own for that item; each file gets a hashed name so the phone's cache never serves an old one.
+const souvenirList=JSON.parse(await text('src/souvenir-photos.json'));
+const souvenirFiles=await Promise.all(Object.entries(souvenirList).map(async([key,photo])=>{
+  const data=await readFile(resolve(root,'assets/souvenirs',photo.asset));
+  return {key,photo,data,url:'souvenirs/'+key+'-'+hash(data)+'.webp'};
+}));
+const souvenirPhotos=Object.fromEntries(souvenirFiles.map(({key,photo,url})=>[key,{...photo,data:url}]));
 const scripts=[
   await text('src/config.js'),
   await text('src/google-drive.js'),
   await text('src/offline.js'),
-  'function startTrip(trip){\n'+await text('src/products.js')+'\n'+await text('src/today.js')+'\n'+await text('src/app.js')+'\n}',
+  'function startTrip(trip){\nconst souvenirPhotos='+JSON.stringify(souvenirPhotos)+';\n'+await text('src/products.js')+'\n'+await text('src/today.js')+'\n'+await text('src/app.js')+'\n}',
   await text('src/loader.js'),
 ].join('\n');
 const [weddingMarkup,fontLicense]=await Promise.all(['src/wedding.svg','assets/fonts/OFL.txt'].map(text));
@@ -34,14 +42,16 @@ const html=template
   .replace('/*SCRIPT*/',()=>scripts.replaceAll('<\/script','<\\/script'));
 if(html.includes('/*FONT_URL*/') || html.includes('/*SCRIPT*/')) throw new Error('A build placeholder was not replaced.');
 
-const version=hash(html+fontUrl);
+const version=hash(html+fontUrl+souvenirFiles.map(file=>file.url).join());
 const serviceWorker=(await text('src/sw.js'))
   .replace('/*VERSION*/',()=>version)
-  .replace('/*FONT_URL*/',()=>fontUrl);
+  .replace('/*FONT_URL*/',()=>fontUrl)
+  .replace('/*SOUVENIR_URLS*/',()=>souvenirFiles.map(file=>JSON.stringify('./'+file.url)).join(', '));
 
 const dist=resolve(root,'dist');
 await rm(dist,{recursive:true,force:true});
 await mkdir(resolve(dist,'fonts'),{recursive:true});
+await mkdir(resolve(dist,'souvenirs'),{recursive:true});
 const put=async(path,data)=>{
   const destination=resolve(dist,path);
   await writeFile(destination+'.tmp',data);
@@ -50,4 +60,5 @@ const put=async(path,data)=>{
 await put('index.html',html);
 await put(fontUrl,font);
 await put('sw.js',serviceWorker);
-console.log('Built dist/ (index.html '+html.length+' bytes, '+fontUrl+' '+font.length+' bytes, sw.js). No trip data; it loads from Google Drive after sign-in.');
+for(const file of souvenirFiles) await put(file.url,file.data);
+console.log('Built dist/ (index.html '+html.length+' bytes, '+fontUrl+' '+font.length+' bytes, '+souvenirFiles.length+' souvenir photos, sw.js). No trip data; it loads from Google Drive after sign-in.');

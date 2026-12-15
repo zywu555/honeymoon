@@ -42,6 +42,8 @@
 - 某天沒有 `links` 欄位時，網站會用程式裡原本那幾天的連結（依日期對應，見 `src/app.js` 的 `legacyDayLinks`）。寫 `"links": []` 代表那天不要額外連結。
 - 活動連結（`events[].links`）也可以加 `"detail"`，例如 `"detail": "10:37–12:22"`，會顯示在「已購車票」按鈕上。
 
+伴手禮和超商清單裡，雲端硬碟沒有照片的商品會改用網站內建的 Wikimedia Commons 照片（`src/souvenir-photos.json`、`assets/souvenirs/`，作者和授權見 `assets/souvenirs/CREDITS.md`）。雲端硬碟 `products` 有同名照片時，以雲端硬碟為準。
+
 要加封面照：把照片上傳到 `照片/`，再在 `行程.json` 加上 `"coverPhoto": {"asset": "檔名.webp", "title": "說明"}`。
 
 ## 建置與預覽

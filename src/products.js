@@ -39,7 +39,8 @@ const shoppingMatches=[
 function shoppingReference(name){
   const match=shoppingMatches.find(([pattern])=>pattern.test(name));
   return {
-    photo:match ? trip.products[match[1]] : undefined,
+    // A photo in Drive wins; otherwise the stock Commons photo bundled with the site (souvenir-photos.json).
+    photo:match ? (trip.products[match[1]] || souvenirPhotos[match[1]]) : undefined,
     note:match?.[2] || ''
   };
 }
@@ -67,7 +68,10 @@ function productPhotoCard(photo){
   const currentImage=preview.querySelector('img');
   currentImage.src=photo.data;
   currentImage.alt=photo.label+'實際商品外觀';
-  preview.querySelector('a').href=photo.source;
+  // Commons photos carry an author and licence; shop photos just link to the product page.
+  const link=preview.querySelector('a');
+  link.href=photo.source;
+  link.textContent=photo.credit ? '照片：'+photo.credit+' · '+photo.license+' · Wikimedia Commons' : '來源商品頁';
   if(!preview.open) preview.showModal();
 }
 function productThumb(photo){
