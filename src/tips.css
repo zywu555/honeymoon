@@ -1,0 +1,32 @@
+/* 出發前必讀 (#tips): mobile-first fold cards. */
+.tips-alerts{list-style:none;margin:0 0 .9rem;padding:0;display:grid;gap:.5rem}
+.tips-alerts li{border:var(--line);border-left-width:6px;border-left-color:#c0563f;border-radius:12px;background:#fff1ea;padding:.6rem .75rem;font-size:.9rem;line-height:1.5}
+.tips-jump{color:#8f2f22;font-weight:bold;text-underline-offset:.2rem;white-space:nowrap}
+.tips-alerts b{color:#8f2f22}
+.tips-stack{display:grid;gap:.6rem}
+.tips-card{border:var(--line);border-radius:14px;background:var(--card,#fffdf8);overflow:hidden}
+.tips-card>summary{list-style:none;display:flex;align-items:center;gap:.65rem;min-height:56px;padding:.6rem .8rem;cursor:pointer}
+.tips-card>summary::-webkit-details-marker{display:none}
+.tips-card>summary::after{content:"＋";margin-left:auto;color:var(--wine,#722f40);font-weight:bold}
+.tips-card[open]>summary::after{content:"－"}
+.tips-card[open]>summary{border-bottom:1px dashed #d9cbc1;background:var(--light-yellow,#fff4d7)}
+.tips-icon{font-size:1.35rem;flex:none}
+.tips-title{font-weight:bold;color:var(--wine,#722f40);line-height:1.3}
+.tips-title small{display:block;font-weight:normal;color:var(--muted);font-size:.78rem;margin-top:.1rem}
+.tips-body{padding:.7rem .85rem .9rem;font-size:.9rem;line-height:1.6}
+.tips-body h3{font-size:.98rem;color:#55303a;margin:.9rem 0 .35rem}
+.tips-body ul{margin:0;padding-left:1.1rem;display:grid;gap:.35rem}
+.tips-sub{margin:0 0 .4rem;scroll-margin-top:8.5rem}
+.tips-sub:first-child h3{margin-top:.2rem}
+.tips-src{display:inline-block;font-size:.72rem;color:var(--wine,#722f40);border:1px solid currentColor;border-radius:999px;padding:0 .45rem;margin-left:.15rem;text-decoration:none;white-space:nowrap;vertical-align:.08em}
+.tips-table{display:grid;gap:.45rem}
+.tips-row{display:grid;gap:.1rem;border:1px solid #d9cbc1;border-radius:10px;padding:.5rem .6rem;background:#fffaf2}
+.tips-row a[href^="tel:"]{color:var(--wine,#722f40);font-weight:bold;white-space:nowrap}
+.tips-row .tips-src{justify-self:start;margin:.15rem 0 0}
+.tips-daylink{margin:.1rem 0 1rem}
+.tips-daylink a{display:flex;align-items:center;gap:.4rem;min-height:44px;border:var(--line);border-radius:10px;background:var(--light-blue,#e7f4f8);padding:.45rem .7rem;color:var(--wine,#722f40);font-size:.88rem;text-decoration:none}
+@media (min-width:760px){
+ .tips-alerts{grid-template-columns:repeat(3,1fr)}
+ .tips-row{grid-template-columns:1.3fr 1fr 1fr auto;align-items:center}
+ .tips-row .tips-src{margin:0}
+}

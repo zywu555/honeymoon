@@ -32,9 +32,20 @@ async function page(request) {
   }
 }
 
+// Dish photos: saved on the phone the first time they are seen, so they still show with no network.
+async function dishPhoto(request) {
+  const cache = await caches.open('honeymoon-dishes');
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   if (request.mode === 'navigate') event.respondWith(page(request));
+  else if (new URL(request.url).pathname.includes('/dishes/')) event.respondWith(dishPhoto(request));
   else event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
 });
