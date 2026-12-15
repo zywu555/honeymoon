@@ -59,10 +59,61 @@
  .stay-card{padding:.55rem .6rem}
  .stay-btn{padding-inline:.6rem;font-size:.84rem}
 }
+/* 設備與備品: status is never colour-only (symbol + word). 有=green, 沒有=grey, 要問=loud amber. */
+.stay-room{display:grid;gap:.1rem;border-top:1px dashed #d9cbc1;margin-top:.25rem;padding-top:.35rem;font-size:.86rem;line-height:1.45}
+.stay-room-tag{justify-self:start;font-size:.72rem;color:#fff;background:var(--wine,#722f40);border-radius:999px;padding:0 .5rem}
+.stay-room-sub,.stay-room-note{font-size:.78rem;color:var(--muted)}
+.stay-room-note{color:#55303a}
+.amen{margin-top:.3rem;border:1px solid #d9cbc1;border-radius:10px;background:#fff;overflow:hidden}
+.amen-summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.3rem .65rem;cursor:pointer}
+.amen-summary::-webkit-details-marker{display:none}
+.amen-summary::after{content:"＋";margin-left:auto;color:var(--wine,#722f40);font-weight:bold}
+.amen[open]>.amen-summary::after{content:"－"}
+.amen[open]>.amen-summary{border-bottom:1px dashed #d9cbc1;background:var(--light-yellow,#fff4d7)}
+.amen-title{font-weight:bold;color:var(--wine,#722f40);font-size:.9rem}
+.amen-badge{font-size:.75rem;font-weight:bold;border-radius:999px;padding:.05rem .5rem;white-space:nowrap}
+.amen-badge-ask{background:#ffd54a;color:#4a2e00;border:2px solid #b45309}
+.amen-badge-done{background:#e1f1de;color:#245a2c;border:1px solid #6aa56f}
+.amen-list{list-style:none;margin:0;padding:.35rem .5rem .5rem;display:grid;gap:.35rem}
+.amen-row{border:1px solid #d9cbc1;border-left-width:6px;border-radius:10px;padding:.3rem .5rem .4rem;display:grid;gap:.1rem;min-width:0}
+.amen-row.amen-yes{border-left-color:#3f8a4a;background:#f3faf1}
+.amen-row.amen-no{border-left-color:#6b6b6b;background:#f1f1f1}
+.amen-row.amen-ask{border-color:#b45309;border-left-width:8px;background:#fff3c4}
+.amen-top{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .5rem}
+.amen-chip{display:inline-flex;align-items:center;gap:.2rem;font-size:.78rem;font-weight:bold;border-radius:999px;padding:.05rem .5rem;white-space:nowrap;flex:none}
+.amen-chip.amen-yes{background:#cfe9cb;color:#1d4d25}
+.amen-chip.amen-no{background:#dcdcdc;color:#3a3a3a}
+.amen-chip.amen-ask{background:#ffd54a;color:#4a2e00;border:2px solid #b45309}
+.amen-chip.amen-tick{background:#fff;color:#463a32;border:1px solid #94814e}
+.amen-icon{font-size:.9rem;line-height:1}
+.amen-name{flex:1 1 0;min-width:3.6rem;font-weight:bold;font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
+.amen-name small{display:block;font-weight:normal;color:var(--muted);font-size:.7rem}
+.amen-row .amen-check{margin-left:auto;flex:none;border-top:0;min-height:44px;min-width:44px;padding:0 .1rem;font-size:.82rem;gap:.3rem;white-space:nowrap}
+.amen-row .amen-check:has(input:checked) span{text-decoration:none;color:#1d4d25;font-weight:bold}
+.amen-row:has(.amen-check input:checked){opacity:.75}
+.amen-src{margin:0;font-size:.74rem;line-height:1.45;color:var(--muted)}
+.amen-note{display:block;color:#55303a}
+.amen-scope{display:inline-block;font-size:.68rem;font-weight:bold;color:#7a3b00;background:#fff;border:1px solid #b45309;border-radius:999px;padding:0 .4rem;margin-left:.3rem;white-space:nowrap}
+.amen-legend{border:1px solid #94814e;border-radius:12px;background:#fffdf0;margin-bottom:.7rem;overflow:hidden}
+.amen-legend-title{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:.3rem .7rem;font-weight:bold;color:var(--wine,#722f40);font-size:.88rem}
+.amen-legend-title::-webkit-details-marker{display:none}
+.amen-legend-title::after{content:"－";margin-left:auto}
+.amen-legend:not([open]) .amen-legend-title::after{content:"＋"}
+.amen-legend-list{list-style:none;margin:0;padding:0 .7rem .6rem;display:grid;gap:.4rem}
+.amen-legend-item{display:flex;align-items:center;gap:.5rem;font-size:.8rem;line-height:1.4}
+.amen-legend-item>.amen-chip,.amen-legend-item>.amen-scope{flex:none;min-width:4.6rem;justify-content:center;margin:0;text-align:center}
+.amen-legend-item>.amen-scope{min-width:4.6rem;padding:.05rem .3rem}
+.stay-ask{display:none}
+@media (max-width:360px){
+ .amen-list{padding-inline:.35rem}
+ .amen-row{padding-inline:.4rem}
+ .amen-name{font-size:.86rem}
+ .amen-legend-item>.amen-chip,.amen-legend-item>.amen-scope{min-width:4.1rem}
+}
 @media print{
  @page{size:A4 portrait;margin:12mm}
  body.print-stays{background:#fff}
- body.print-stays .site-header,body.print-stays footer,body.print-stays .to-top,body.print-stays .date-dock,body.print-stays #daily,body.print-stays #overview>:not(#tips),body.print-stays #tips>:not(.tips-stack),body.print-stays .tips-stack>:not(#tips-stays),body.print-stays #tips-stays>summary,body.print-stays .stay-bar,body.print-stays .stay-cards,body.print-stays .site-notice{display:none!important}
+ body.print-stays .site-header,body.print-stays footer,body.print-stays .to-top,body.print-stays .date-dock,body.print-stays #daily,body.print-stays #overview>:not(#tips),body.print-stays #tips>:not(.tips-stack),body.print-stays .tips-stack>:not(#tips-stays),body.print-stays #tips-stays>summary,body.print-stays .stay-bar,body.print-stays .stay-cards,body.print-stays .amen-legend,body.print-stays .site-notice{display:none!important}
  body.print-stays main,body.print-stays .shell,body.print-stays #overview{padding:0;margin:0;max-width:none;width:auto;border:0;box-shadow:none;background:none}
  body.print-stays *{box-shadow:none!important}
  body.print-stays::before,body.print-stays::after,body.print-stays main::after,body.print-stays #overview::after,body.print-stays #tips::after{display:none!important}
@@ -79,4 +130,8 @@
  body.print-stays .stay-print th{background:#eee}
  body.print-stays .stay-print tr{break-inside:avoid}
  body.print-stays .stay-print thead{display:table-header-group}
+ body.print-stays .stay-ask{display:block;break-before:page;color:#000}
+ body.print-stays .stay-ask-title{font-size:12pt;margin:0 0 2mm}
+ body.print-stays .stay-ask-block{break-inside:avoid;border:1px solid #444;padding:1.5mm 2mm;margin-bottom:1.5mm;font-size:9.5pt;line-height:1.5}
+ body.print-stays .stay-ask-items{margin:.5mm 0 0}
 }
