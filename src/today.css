@@ -166,3 +166,6 @@
 .p2p-extra{margin:12px 0 0;padding:8px 12px;border:1px dashed #d8c98f;border-radius:12px;background:#fff6d8}
 @media(prefers-reduced-motion:reduce){.p2p-tab{transition:none}}
 
+/* 🚻 toilet_note under an event (today list and p2p view): small, muted, wraps at 320px */
+.tp-toilet{display:block;margin:3px 0 0;font-size:13px;line-height:18px;color:var(--tp-muted);overflow-wrap:anywhere}
+.p2p-sub.p2p-toilet{font-size:13px;line-height:18px}
