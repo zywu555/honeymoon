@@ -90,6 +90,11 @@ h2{font-family:var(--serif);font-size:clamp(1.48rem,3.5vw,2.08rem);color:var(--w
 .dishes{list-style:none;margin:.42rem 0;padding:0}
 .dishes li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.35rem;border-top:1px solid #e8ded5;padding:.54rem 0}
 .dishes strong{display:block;color:#4a3037}
+.dishes li.has-photo{grid-template-columns:72px minmax(0,1fr) auto}
+.dish-photo-link{display:block;width:72px;height:72px}
+.dish-photo{display:block;width:72px;height:72px;object-fit:cover;border-radius:.6rem;background:#efe8f6}
+.dish-credits{margin:.2rem 0 .4rem}
+.dish-credits ul{margin:.3rem 0 0;padding-left:1.1rem}
 .dishes small{display:block;font-size:.82rem;color:var(--muted)}
 .price{color:var(--wine);font-weight:bold;font-size:.84rem;max-width:12ch;text-align:right}
 .dish-mark{font-size:.72rem;color:#81505d;margin-right:.25rem}

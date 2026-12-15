@@ -1,4 +1,4 @@
-import {mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
@@ -21,7 +21,7 @@ const scripts=[
   await text('src/config.js'),
   await text('src/google-drive.js'),
   await text('src/offline.js'),
-  'function startTrip(trip){\n'+await text('src/products.js')+'\n'+await text('src/today.js')+'\n'+await text('src/app.js')+'\n}',
+  'function startTrip(trip){\n'+await text('src/products.js')+'\n'+await text('src/dish-photos.js')+'\n'+await text('src/today.js')+'\n'+await text('src/app.js')+'\n}',
   await text('src/loader.js'),
 ].join('\n');
 const [weddingMarkup,fontLicense]=await Promise.all(['src/wedding.svg','assets/fonts/OFL.txt'].map(text));
@@ -50,4 +50,6 @@ const put=async(path,data)=>{
 await put('index.html',html);
 await put(fontUrl,font);
 await put('sw.js',serviceWorker);
+// Dish photos (Wikimedia Commons, credits listed in src/dish-photos.js) are plain files next to index.html.
+await cp(resolve(root,'assets/dishes'),resolve(dist,'dishes'),{recursive:true});
 console.log('Built dist/ (index.html '+html.length+' bytes, '+fontUrl+' '+font.length+' bytes, sw.js). No trip data; it loads from Google Drive after sign-in.');
