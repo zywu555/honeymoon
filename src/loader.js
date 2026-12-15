@@ -35,7 +35,7 @@ async function fetchTripFromDrive() {
   const photoFiles = new Map((photosFolder ? await GDrive.listChildren(photosFolder.id) : []).map((file) => [file.name, file.id]));
   // The couple's own photos (cover carousel + round avatar) are optional: found by file name in the photos folder, no 行程.json entry needed.
   const couple = {};
-  const covers = (config.coupleCovers || []).filter((name) => photoFiles.has(name)).map((asset) => ({ asset, title: '我們的合照' }));
+  const covers = [...new Set([config.heroPhoto, ...(config.coupleCovers || [])])].filter((name) => name).filter((name) => photoFiles.has(name)).map((asset) => ({ asset, title: '我們的合照' }));
   if (covers.length) couple.covers = covers;
   if (photoFiles.has(config.coupleAvatar)) couple.avatar = { asset: config.coupleAvatar, title: '我們' };
   if (Object.keys(couple).length) trip.couple = couple;
