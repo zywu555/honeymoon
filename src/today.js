@@ -55,6 +55,28 @@ const TP_TICKET_GROUPS=[
   {key:'sight',title:'景點・餐廳',short:'景點餐廳',icon:'🎟️'},
   {key:'stay',title:'住宿',short:'住宿',icon:'🏨'},
 ];
+// 本日貨幣 line on the day page, derived from the day's cities (citiesOfDay in app.js, the calendar's 甲→乙 order).
+// Taiwan-side legs (出發 / 返台) are left out on purpose; any other unknown city shows nothing and warns once.
+const TP_CURRENCY={CZK:'克朗 CZK',EUR:'歐元 EUR',HUF:'福林 HUF'};
+const TP_CITY_CURRENCY={
+  '布拉格':'CZK','波傑布拉迪':'CZK','Poděbrady':'CZK','CK 小鎮':'CZK','CK小鎮':'CZK','庫倫洛夫':'CZK','克倫洛夫':'CZK',
+  '哈修塔特':'EUR','哈修斯塔特':'EUR','哈爾施塔特':'EUR','維也納':'EUR','薩爾斯堡':'EUR','林茲':'EUR',
+  '布達佩斯':'HUF',
+};
+const TP_NO_CURRENCY=new Set(['出發','返台','台灣','台北','桃園']);
+const tpCurrencyWarned=new Set();
+function tpDayCurrency(index){
+  const codes=[];
+  for(const city of citiesOfDay(index)){
+    const code=TP_CITY_CURRENCY[city];
+    if(!code){
+      if(!TP_NO_CURRENCY.has(city) && !tpCurrencyWarned.has(city)){ tpCurrencyWarned.add(city); console.warn('本日貨幣：找不到城市「'+city+'」的貨幣，先不顯示'); }
+      continue;
+    }
+    if(codes[codes.length-1]!==code) codes.push(code);
+  }
+  return codes.length?'本日貨幣：'+codes.map(code=>TP_CURRENCY[code]).join(' → '):'';
+}
 const tpTicketGroup=ticket=>ticket.kind==='車票'?'transport':ticket.kind==='住宿'?'stay':'sight';
 // Phone layout of the three groups. 'stack' (A, default): groups one under another; 'cols' (B): three narrow
 // columns on phones too. Desktop (900px and up) always shows three columns. ?tickets=cols or ?tickets=stack overrides.
@@ -313,6 +335,8 @@ function renderTodayPanel(index){
   jump.type='button';
   head.append(jump);
   panel.append(head);
+  const currency=tpDayCurrency(index);
+  if(currency) panel.append(add('p',currency,'tp-currency'));
   if(day.note) panel.append(add('p',day.note,'tp-daynote'));
   const list=add('ol',null,'tp-list');
   const nodes=[];
