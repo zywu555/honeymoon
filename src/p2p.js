@@ -232,6 +232,7 @@ function p2pNode(node){
   if(node.time) head.append(add('span',node.time,'p2p-when'));
   if(node.must) head.append(add('span','必去','p2p-must'));
   card.append(head,add('strong',node.name,'p2p-name'));
+  if(node.ev && node.ev.toilet_note) card.append(add('p','🚻 '+node.ev.toilet_note,'p2p-sub p2p-toilet'));
   if(node.kind==='ride'){ for(const leg of node.legs) card.append(p2pLegNode(leg)); card.append(add('p',node.ev.text,'p2p-sub p2p-src')); }
   if(node.stay){
     const chips=add('div',null,'p2p-chips');
