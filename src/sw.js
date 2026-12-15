@@ -1,8 +1,9 @@
 'use strict';
-// Keeps the page and its font on the phone, so the site opens with no network. Trip data is saved separately
+// Keeps the page, its font and the stock souvenir photos on the phone, so the site opens with no network. Trip data is saved separately
 // by the page itself (IndexedDB), and only after a signed-in load. Google requests are never touched here.
 const CACHE = 'honeymoon-shell-/*VERSION*/';
-const SHELL = ['./', './/*FONT_URL*/'];
+// The stock souvenir photos (a few hundred KB) are saved too, so the shopping lists keep their pictures offline.
+const SHELL = ['./', './/*FONT_URL*/', /*SOUVENIR_URLS*/];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

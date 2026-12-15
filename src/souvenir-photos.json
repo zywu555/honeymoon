@@ -1,0 +1,110 @@
+{
+ "market": {
+  "asset": "market.webp",
+  "label": "Havelské tržiště · 哈維爾市集攤位（2010 年照片）",
+  "source": "https://commons.wikimedia.org/wiki/File:Havelsk%C3%A9_tr%C5%BEi%C5%A1t%C4%9B_2010_1.jpg",
+  "credit": "Perituss",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commonsFile": "File:Havelské tržiště 2010 1.jpg"
+ },
+ "nail": {
+  "asset": "nail.webp",
+  "label": "玻璃指甲銼（款式範例）",
+  "source": "https://commons.wikimedia.org/wiki/File:Glass_nail_file_green.jpg",
+  "credit": "Fanny Schertzer",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "commonsFile": "File:Glass nail file green.jpg"
+ },
+ "swarovski": {
+  "asset": "swarovski.webp",
+  "label": "SWAROVSKI 門市外觀（照片攝於布拉格 Malé náměstí）",
+  "source": "https://commons.wikimedia.org/wiki/File:Swarowski-Прага.jpg",
+  "credit": "ГП",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Swarowski-Прага.jpg"
+},
+ "stone": {
+  "asset": "stone.webp",
+  "label": "Vltavín · 捷克隕石原石（Besednice 產）",
+  "source": "https://commons.wikimedia.org/wiki/File:Moldavite_Besednice.jpg",
+  "credit": "H. Raab (User:Vesta)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "commonsFile": "File:Moldavite Besednice.jpg"
+ },
+ "primark": {
+  "asset": "primark.webp",
+  "label": "PRIMARK 招牌（照片攝於布拉格 Václavské náměstí 47）",
+  "source": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Vaclavske_namesti_47_Primark.jpg",
+  "credit": "JiriMatejicek",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "commonsFile": "File:Praha Nove Mesto Vaclavske namesti 47 Primark.jpg"
+ },
+ "puppet": {
+  "asset": "puppet.webp",
+  "label": "布拉格紀念品店販售的木偶",
+  "source": "https://commons.wikimedia.org/wiki/File:Marionettes_for_Sale_-_Prague_-_Czech_Republic.jpg",
+  "credit": "Adam Jones, Ph.D.",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "commonsFile": "File:Marionettes for Sale - Prague - Czech Republic.jpg"
+ },
+ "glass": {
+  "asset": "glass.webp",
+  "label": "Bohemia · 波希米亞玻璃高腳杯",
+  "source": "https://commons.wikimedia.org/wiki/File:Bohemian_Glass_01.jpg",
+  "credit": "Kritzolina",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Bohemian Glass 01.jpg"
+ },
+ "mug": {
+  "asset": "mug.webp",
+  "label": "捷克紀念馬克杯（圖為 Pohled 城堡款，款式範例）",
+  "source": "https://commons.wikimedia.org/wiki/File:Hrnek_s_motivem_z%C3%A1mku_Pohled.jpg",
+  "credit": "Jiří Zelenka (Pohled 111)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Hrnek s motivem zámku Pohled.jpg"
+ },
+ "hundertwasser": {
+  "asset": "hundertwasser.webp",
+  "label": "百水藝術村內的紀念品店",
+  "source": "https://commons.wikimedia.org/wiki/File:Hundertwasservillage_08.JPG",
+  "credit": "Martina Grosty",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "commonsFile": "File:Hundertwasservillage 08.JPG"
+ },
+ "langos": {
+  "asset": "langos.webp",
+  "label": "Sajtos-tejfölös lángos · 起司酸奶油炸餅",
+  "source": "https://commons.wikimedia.org/wiki/File:Budapest,_B%C3%A9k%C3%A1smegyer,_piac,_sajtos-tejf%C3%B6l%C3%B6s_l%C3%A1ngos.jpg",
+  "credit": "Random photos 1989",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commonsFile": "File:Budapest, Békásmegyer, piac, sajtos-tejfölös lángos.jpg"
+ },
+ "soup": {
+  "asset": "soup.webp",
+  "label": "Gulyás · 麵包碗牛肉湯（照片攝於布達佩斯）",
+  "source": "https://commons.wikimedia.org/wiki/File:Budapest_-_guly%C3%A1s.jpg",
+  "credit": "Bultro",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Budapest - gulyás.jpg"
+ },
+ "bread": {
+  "asset": "bread.webp",
+  "label": "Koláče · 捷克傳統小圓餅（Pečivo 範例）",
+  "source": "https://commons.wikimedia.org/wiki/File:Traditional_Czech_kol%C3%A1%C4%8De_in_Su%C5%A1ice.jpg",
+  "credit": "VictoriaRomarniuc",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "commonsFile": "File:Traditional Czech koláče in Sušice.jpg"
+ }
+}

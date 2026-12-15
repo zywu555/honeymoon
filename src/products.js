@@ -13,7 +13,7 @@ const shoppingMatches=[
   [/pick|臘腸|szalámi|沙拉米/i,'pick','PICK Téliszalámi · 冬季沙拉米'],
   [/紅椒粉|paprika/i,'paprika','Édes · 甜口；Csípős · 辣口（圖為甜口）'],
   [/dreher/i,'dreher','圖為 Dreher Gold；Soproni 請認瓶罐上的 SOPRONI 字樣。'],
-  [/鹽礦|鹽品|salzwelten/i,'salt','Hallstatt Natursalz · 天然岩鹽；圖為 120 g 研磨罐'],
+  [/鹽礦|鹽品|salzwelten/i,'salt','Bad Ischler · 天然岩鹽；圖為 120 g 研磨罐'],
   [/菠丹妮|botanicus/i,'botanicus','認 Botanicus 店名；圖為 Máta 薄荷液體皂範例。'],
   [/tokaji|貴腐酒/i,'tokaji','找 Tokaji Aszú；看清 Aszú，Furmint 可能是乾白酒。'],
   [/bikavér|公牛血/i,'bikaver','看標籤 Egri Bikavér（埃格爾公牛血），各酒莊瓶標不同。'],
@@ -23,7 +23,7 @@ const shoppingMatches=[
   [/搓刀/,'nail','Skleněný pilník · 玻璃指甲銼。'],
   [/施華洛世奇/,'swarovski','找 SWAROVSKI 品牌標誌，依款號核對。'],
   [/捷克隕石/,'stone','找 Vltavín／Moldavite；可詢問產地及證明。'],
-  [/木偶/,'puppet','Loutka · 木偶；店家有不同款式。'],
+  [/木偶(?!車)/,'puppet','Loutka · 木偶；店家有不同款式。'],
   [/馬克杯/,'mug','Hrnek · 馬克杯；可找印有 Český Krumlov 的款式。'],
   [/明信片/,'postcard','Pohlednice · 明信片；可認 Český Krumlov 字樣。'],
   [/玻璃小飾品/,'glass','Bohemia／České sklo · 捷克玻璃。'],
@@ -39,7 +39,8 @@ const shoppingMatches=[
 function shoppingReference(name){
   const match=shoppingMatches.find(([pattern])=>pattern.test(name));
   return {
-    photo:match ? trip.products[match[1]] : undefined,
+    // A photo in Drive wins; otherwise the stock Commons photo bundled with the site (souvenir-photos.json).
+    photo:match ? (trip.products[match[1]] || souvenirPhotos[match[1]]) : undefined,
     note:match?.[2] || ''
   };
 }
@@ -67,7 +68,10 @@ function productPhotoCard(photo){
   const currentImage=preview.querySelector('img');
   currentImage.src=photo.data;
   currentImage.alt=photo.label+'實際商品外觀';
-  preview.querySelector('a').href=photo.source;
+  // Commons photos carry an author and licence; shop photos just link to the product page.
+  const link=preview.querySelector('a');
+  link.href=photo.source;
+  link.textContent=photo.credit ? '照片：'+photo.credit+' · '+photo.license+' · Wikimedia Commons' : '來源商品頁';
   if(!preview.open) preview.showModal();
 }
 function productThumb(photo){
