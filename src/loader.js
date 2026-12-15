@@ -38,8 +38,9 @@ async function fetchTripFromDrive() {
   const covers = (config.coupleCovers || []).filter((name) => photoFiles.has(name)).map((asset) => ({ asset, title: '我們的合照' }));
   if (covers.length) couple.covers = covers;
   if (photoFiles.has(config.coupleAvatar)) couple.avatar = { asset: config.coupleAvatar, title: '我們' };
+  if (photoFiles.has(config.heroPhoto)) couple.hero = { asset: config.heroPhoto, title: '我們的合照' };
   if (Object.keys(couple).length) trip.couple = couple;
-  const assets = [...new Set([...(trip.photos || []), ...Object.values(trip.products || {}), trip.coverPhoto, ...covers, couple.avatar].filter(Boolean).map((entry) => entry.asset))];
+  const assets = [...new Set([...(trip.photos || []), ...Object.values(trip.products || {}), trip.coverPhoto, ...covers, couple.avatar, couple.hero].filter(Boolean).map((entry) => entry.asset))];
   const photos = {};
   const missing = [];
   let loaded = 0;
@@ -81,6 +82,7 @@ function prepareTrip(entry) {
     trip.couple = { ...trip.couple };
     if (trip.couple.covers) trip.couple.covers = trip.couple.covers.map(image);
     if (trip.couple.avatar) trip.couple.avatar = image(trip.couple.avatar);
+    if (trip.couple.hero) trip.couple.hero = image(trip.couple.hero);
   }
   trip.news = entry.news || { observed: '', cities: {} };
   return { trip, missing };

@@ -343,6 +343,18 @@ const coverPhoto=ownCovers[0] || trip.coverPhoto || trip.photos[5];
 $('cover-photo').src=coverPhoto.data;
 $('cover-photo').alt=ownCovers.length ? '我們的合照' : coverPhoto.title;
 if(ownCovers.length>1) coupleCarousel(ownCovers);
+if(trip.couple?.hero?.data) {
+  // Hero photo from Drive, only rendered after sign-in, at the very top of the home page (hidden in the day views). The 4:3 box is reserved by CSS, so nothing moves when it decodes.
+  const hero=add('figure',null,'hero-photo');
+  const heroImage=add('img');
+  heroImage.src=trip.couple.hero.data;
+  heroImage.alt=trip.couple.hero.title || '我們的合照';
+  heroImage.width=1200;
+  heroImage.height=900;
+  heroImage.decoding='async';
+  hero.append(heroImage);
+  $('main').prepend(hero);
+}
 if(trip.couple?.avatar?.data) {
   const avatar=add('img',null,'couple-avatar');
   avatar.src=trip.couple.avatar.data;
@@ -602,6 +614,7 @@ function setView(scroll=false){
   if(view===index && !scroll) return;
   view=index;
   $('overview').hidden=index>=0;
+  document.querySelector('.hero-photo')?.toggleAttribute('hidden',index>=0);
   $('daily').hidden=index<0;
   $('overview-link').setAttribute('aria-current',index<0?'page':'false');
   if(index>=0) renderDay(index);
