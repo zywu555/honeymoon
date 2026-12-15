@@ -4,13 +4,26 @@ const stayCountry={'布拉格':'捷克','契斯基庫倫洛夫':'捷克','哈修
 const stayMapUrl=stay=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([stay.name,stay.address].filter(Boolean).join(' '));
 const stayTimes=stay=>[stay.checkin&&'入住 '+stay.checkin,stay.checkout&&'退房 '+stay.checkout].filter(Boolean).join('　');
 // 設備與備品: roomType and amenities come from 行程.json stays[] (Drive), never from this repo.
-// amenities[key] = {status:'有'|'沒有'|'要問', source, scope?:'property', note?}. Anything not 有/沒有 is shown as 要問, so nothing is ever guessed.
-const AMEN_ITEMS=[['fridge','冰箱'],['microwave','微波爐'],['washer','洗衣機'],['luggage','寄放行李','入住前、退房後'],['cooking','自己煮'],['toothbrush','牙膏牙刷'],['bodywash','沐浴乳'],['shampoo','洗髮乳'],['hairdryer','吹風機'],['slippers','拖鞋'],['heating','暖氣']];
-const AMEN_STATUS={'有':['yes','✓'],'沒有':['no','✕'],'要問':['ask','？']};
-const amenStatus=(stay,key)=>{ const status=stay.amenities?.[key]?.status; return AMEN_STATUS[status]?status:'要問'; };
-const amenKey=(stay,key)=>'amen|'+stay.start+'|'+key;
+// amenities[key] = {status:'有'|'沒有'|'要問', short?}. 沒有 also covers "not listed" (bring your own). Anything else is 要問, so nothing is guessed.
+// Two compact layouts for review: ?amen=a (default, three text lines) and ?amen=b (one icon row).
+const AMEN_ITEMS=[['fridge','冰箱'],['microwave','微波爐'],['washer','洗衣機'],['luggage','寄放行李'],['cooking','自己煮'],['bath','沐浴洗髮'],['hairdryer','吹風機'],['slippers','拖鞋'],['toothbrush','牙刷牙膏'],['heating','暖氣']];
+const AMEN_STATUS={'有':['yes','✓'],'沒有':['no','✗'],'要問':['ask','?']};
+const AMEN_LAYOUT=new URLSearchParams(location.search).get('amen')==='b'?'b':'a';
+const amenInfo=(stay,key)=>{
+  const list=stay.amenities||{};
+  if(key==='bath' && !list.bath && (list.bodywash||list.shampoo)){
+    const parts=[amenInfo(stay,'bodywash'),amenInfo(stay,'shampoo')];
+    return {status:parts.some(p=>p.status==='要問')?'要問':parts.every(p=>p.status==='有')?'有':'沒有'};
+  }
+  const info=list[key]||{};
+  return {...info,status:AMEN_STATUS[info.status]?info.status:'要問'};
+};
 const hasAmen=stay=>!!stay.amenities && typeof stay.amenities==='object';
-const askLeft=stay=>AMEN_ITEMS.filter(([key])=>amenStatus(stay,key)==='要問' && !checked[amenKey(stay,key)]);
+const amenGroups=stay=>{
+  const out={'有':[],'沒有':[],'要問':[]};
+  for(const [key,label] of AMEN_ITEMS){ const info=amenInfo(stay,key); out[info.status].push(info.short?label+'（'+info.short+'）':label); }
+  return out;
+};
 const roomLabel=stay=>stay.roomType?.zh||'';
 function stayRows(){
   const stays=[...trip.stays].sort((a,b)=>a.start.localeCompare(b.start));
@@ -38,69 +51,49 @@ async function copyText(text){
   box.remove();
   return done;
 }
-function roomBlock(stay){
+function roomLine(stay){
   const room=stay.roomType;
   if(!room || !room.zh) return null;
-  const box=add('div',null,'stay-room');
-  box.append(add('span','房型','stay-room-tag'),add('b',room.zh));
-  const sub=[room.en,room.bed,room.meal].filter(Boolean).join('・');
-  if(sub) box.append(add('span',sub,'stay-room-sub'));
-  if(room.note) box.append(add('span',room.note,'stay-room-note'));
-  return box;
+  const line=add('p',null,'stay-room');
+  line.append(add('span','房型','stay-room-tag'),document.createTextNode(room.zh+(room.note?'・'+room.note:'')));
+  return line;
 }
-function amenRow(stay,key,label,hint,update){
-  const info=stay.amenities[key]||{};
-  const status=amenStatus(stay,key);
-  const [cls,icon]=AMEN_STATUS[status];
-  const row=add('li',null,'amen-row amen-'+cls);
-  const top=add('div',null,'amen-top');
-  const chip=add('span',null,'amen-chip amen-'+cls);
-  chip.append(add('span',icon,'amen-icon'),document.createTextNode(status));
-  chip.setAttribute('aria-label',label+'：'+status);
-  const name=add('span',null,'amen-name');
-  name.append(label);
-  if(hint) name.append(add('small',hint));
-  const check=checkRow(amenKey(stay,key),'已確認',false,update);
-  check.classList.add('amen-check');
-  top.append(chip,name,check);
-  const src=add('p',null,'amen-src');
-  src.append('來源：'+(info.source||'沒有資料'));
-  if(info.scope==='property') src.append(add('span','整間住宿','amen-scope'));
-  if(info.note) src.append(add('span',info.note,'amen-note'));
-  row.append(top,src);
-  return row;
-}
-function amenBlock(stay){
-  const box=add('details',null,'amen');
-  const summary=add('summary',null,'amen-summary');
-  const title=add('span','設備與備品','amen-title');
-  const badge=add('span',null,'amen-badge');
-  summary.append(title,badge);
-  const list=add('ul',null,'amen-list');
-  const update=()=>{
-    const left=askLeft(stay).length;
-    badge.textContent=left?'要問 '+left+' 項':'都已確認';
-    badge.className='amen-badge'+(left?' amen-badge-ask':' amen-badge-done');
-    const ask=document.getElementById('stays-ask');
-    if(ask) fillAsk(ask);
-  };
-  for(const [key,label,hint] of AMEN_ITEMS){
-    list.append(amenRow(stay,key,label,hint,update));
+function amenLines(stay){
+  const groups=amenGroups(stay);
+  const box=add('dl',null,'amen-a');
+  for(const [status,label,cls] of [['有','有','yes'],['沒有','自己帶','no'],['要問','要問','ask']]){
+    const items=groups[status];
+    if(!items.length) continue;
+    const dd=add('dd');
+    if(status==='要問') dd.append(...items.map(item=>add('span',item,'amen-tag')));
+    else dd.textContent=items.join('、');
+    box.append(add('dt',label,'amen-k amen-'+cls),dd);
   }
-  box.append(summary,list);
-  update();
   return box;
 }
+function amenIcons(stay){
+  const list=add('ul',null,'amen-b');
+  for(const [key,label] of AMEN_ITEMS){
+    const {status}=amenInfo(stay,key);
+    const [cls,icon]=AMEN_STATUS[status];
+    const item=add('li',null,'amen-i amen-'+cls);
+    item.setAttribute('aria-label',label+'：'+status);
+    item.append(add('span',label,'amen-l'),add('b',icon,'amen-s'));
+    list.append(item);
+  }
+  return list;
+}
+const amenBlock=stay=>AMEN_LAYOUT==='b'?amenIcons(stay):amenLines(stay);
 function fillAsk(box){
   box.replaceChildren();
   const rows=[...trip.stays].sort((a,b)=>a.start.localeCompare(b.start)).filter(hasAmen)
-    .map(stay=>({stay,items:askLeft(stay)})).filter(item=>item.items.length);
+    .map(stay=>({stay,items:amenGroups(stay)['要問']})).filter(item=>item.items.length);
   if(!rows.length) return;
   box.append(add('h4','要問飯店的清單（入住前先問）','stay-ask-title'));
   for(const {stay,items} of rows){
     const block=add('div',null,'stay-ask-block');
     block.append(add('b',dateLabel(stay.start)+' '+stay.name+(roomLabel(stay)?'（'+roomLabel(stay)+'）':'')));
-    block.append(add('p',items.map(([key,label])=>'☐ '+label).join('　'),'stay-ask-items'));
+    block.append(add('p',items.map(label=>'☐ '+label).join('　'),'stay-ask-items'));
     box.append(block);
   }
 }
@@ -115,7 +108,7 @@ function stayCard(row){
   }
   const {stay}=row;
   card.append(add('p',row.place,'stay-place'),add('strong',stay.name,'stay-name'));
-  const room=roomBlock(stay);
+  const room=roomLine(stay);
   if(!stay.address){
     card.append(add('p','請先登入 Google，才看得到地址。','stay-addr stay-need'));
     if(room) card.append(room);
@@ -161,6 +154,10 @@ function stayTable(rows){
       name.append(add('b',stay.name));
       if(roomLabel(stay)) name.append(add('br'),document.createTextNode('房型：'+roomLabel(stay)+(stay.roomType.en?'（'+stay.roomType.en+'）':'')));
       if(stay.phone) name.append(add('br'),document.createTextNode('☎ '+stay.phone));
+      if(hasAmen(stay)){
+        const groups=amenGroups(stay);
+        for(const [status,label] of [['有','有'],['沒有','自己帶'],['要問','要問']]) if(groups[status].length) name.append(add('br'),add('small',label+'：'+groups[status].join('、'),'stay-print-amen'));
+      }
       line.append(add('td',row.date+'（'+row.nights+' 晚）'),place,name,add('td',stay.address||'（未登入）'),add('td',stayTimes(stay).replace('　',' ／ ')));
     }
     table.tBodies[0].append(line);
@@ -168,28 +165,12 @@ function stayTable(rows){
   return table;
 }
 function amenLegend(){
-  const box=add('details',null,'amen-legend');
-  box.open=true;
-  box.append(add('summary','圖例：顏色和符號代表什麼','amen-legend-title'));
-  const list=add('ul',null,'amen-legend-list');
-  for(const [cls,icon,status,text] of [
-    ['yes','✓','有','確認單、Booking 頁或官網有寫（綠色）'],
-    ['no','✕','沒有','資料明寫沒有（灰色）'],
-    ['ask','？','要問','資料沒寫，我們不猜，入住前問飯店（橘黃色）']]){
-    const item=add('li',null,'amen-legend-item');
-    const chip=add('span',null,'amen-chip amen-'+cls);
-    chip.append(add('span',icon,'amen-icon'),document.createTextNode(status));
-    item.append(chip,add('span',text));
-    list.append(item);
+  const box=add('p',null,'amen-legend');
+  if(AMEN_LAYOUT==='b'){
+    box.append(add('b','✓','amen-yes'),' 有　',add('b','✗','amen-no'),' 沒寫，自己帶　',add('b','?','amen-ask'),' 要問飯店');
+  } else {
+    box.append('設備依 Booking 訂單與房型頁；',add('span','要問','amen-tag'),' 是沒寫的，入住前問飯店。');
   }
-  const tick=add('li',null,'amen-legend-item');
-  const box2=add('span',null,'amen-chip amen-tick');
-  box2.append(add('span','☑','amen-icon'),document.createTextNode('已確認'));
-  tick.append(box2,add('span','到現場或問過飯店後，自己在每項旁邊打勾；只存在這支手機'));
-  const scope=add('li',null,'amen-legend-item');
-  scope.append(add('span','整間住宿','amen-scope'),add('span','只有整間住宿寫有，房型沒另外寫，要再確認'));
-  list.append(tick,scope);
-  box.append(list);
   return box;
 }
 (function renderStays(){
