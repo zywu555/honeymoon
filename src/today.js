@@ -463,7 +463,8 @@ function ttCountdownText(node,now=Date.now()){
   const main=node.querySelector('.tt-count-main');
   if(left<=0) main.textContent='已過最晚出門時間';
   else main.textContent='距離最晚出門還有 '+(left>=60?Math.floor(left/60)+' 小時 ':'')+(left%60)+' 分';
-  node.querySelector('.tt-count-backup').hidden=state!=='past';
+  const later=node.querySelector('.tt-count-backup');
+  if(later) later.hidden=state!=='past';
 }
 function ttTick(){ for(const node of document.querySelectorAll('.tt-count')) ttCountdownText(node); }
 if(!window.ttTimer) window.ttTimer=setInterval(ttTick,20_000);
@@ -475,8 +476,10 @@ function ttBanner(date){
   node.setAttribute('role','status');
   node.dataset.target=String(ttTarget(date,dep));
   node.append(add('strong',null,'tt-count-main'),
-    add('span',dep.label+' '+dep.time+' · '+dep.station+' · 最晚 '+dep.leaveBy+' 出門（當地時間）','tt-count-sub'),
-    add('span','錯過的話：'+dep.backup,'tt-count-backup'));
+    add('span',dep.label+' '+dep.time+' · '+dep.station+' · 最晚 '+dep.leaveBy+' 出門（當地時間）','tt-count-sub'));
+  // Only a day with its own timetable (1/1 CAT) offers later departures; other days show no missed-train option.
+  const later=(dep.timetable||[]).filter(t=>t.time>dep.time).map(t=>t.time);
+  if(later.length) node.append(add('span','之後的班次：'+later.join('・'),'tt-count-backup'));
   ttCountdownText(node);
   return node;
 }
@@ -516,8 +519,16 @@ function ttBlock(index){
     card.append(leave);
     if(dep.chain) { const ol=add('ol',null,'tt-chain'); for(const step of dep.chain) ol.append(add('li',step)); card.append(ol); }
     const facts=add('dl',null,'tt-facts');
-    for(const [k,v] of [['路程',dep.travel],['出示',dep.ticket],['錯過的話',dep.backup]]) facts.append(add('dt',k),add('dd',v));
+    facts.append(add('dt','出示'),add('dd',dep.ticket));
     card.append(facts);
+    if(dep.timetable?.length){
+      const tt=add('div',null,'tt-timetable');
+      tt.append(add('span',dep.timetableLabel||'發車時刻','tt-label'));
+      const ul=add('ul');
+      for(const t of dep.timetable) ul.append(add('li',t.time+(t.booked?'（預定）':''),t.booked?'is-booked':undefined));
+      tt.append(ul);
+      card.append(tt);
+    }
     box.append(card);
   }
   if(day.tonight){
