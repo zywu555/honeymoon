@@ -22,6 +22,7 @@ async function fetchTripFromDrive() {
   trip.flightTickets ??= [];
   trip.folders = privateData?.folders || [];
   trip.refs = privateData?.refs || [];
+  trip.prepLinks = privateData?.prepLinks || [];
   if (privateData) {
     if (privateData.flightTickets?.length) trip.flightTickets = privateData.flightTickets;
     for (const day of trip.days) for (const event of day.events) {

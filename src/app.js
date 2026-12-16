@@ -87,6 +87,13 @@ function checklist(title,items,collapse=false,scope=title) {
   return card;
 }
 $('check-cards').append(checklist('出發前清單',trip.prep),checklist('待辦事項',trip.todo));
+// Links to the pre-departure documents (insurance, boarding passes...) come only from 私人資料.json prepLinks: [[label, url]].
+if(trip.prepLinks?.length) {
+  const docs=add('div',null,'flight-ticket-links prep-links');
+  docs.append(add('h3','雲端文件','prep-links-title'));
+  for(const [label,url] of trip.prepLinks) if(url) docs.append(external(label,url,'文件'));
+  $('check-cards').after(docs);
+}
 for(const [title,entries] of Object.entries(trip.packing)) $('packing-cards').append(checklist(title,entries,true));
 const departure=new Date(trip.timeline.departure);
 const arrival=new Date(trip.timeline.arrival);
