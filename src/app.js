@@ -381,11 +381,11 @@ function giftCard(key) {
   const card=add('article',null,'card detail-card');
   const list=add('ul',null,'gift-list');
   card.append(add('h3',title),list);
-  for (const [name,initial,source,extra,url] of items) {
+  for (const [name,initial,source,extra,url,photoKey] of items) {
     const row=add('li',null,'gift-row');
     const check=checkRow('伴手禮/'+key+'/'+name,name,initial);
     check.lastElementChild.append(add('small',' · '+[source,extra].filter(Boolean).join('・')));
-    const reference=shoppingReference(name);
+    const reference=shoppingReference(name,photoKey);
     productReferenceText(check.lastElementChild,reference);
     row.classList.toggle('has-product-photo',Boolean(reference.photo));
     if(reference.photo) row.append(productThumb(reference.photo));
