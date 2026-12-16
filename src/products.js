@@ -36,11 +36,11 @@ const shoppingMatches=[
   [/哈維爾市集/,'market','Havelské tržiště · 哈維爾市集；商品依攤位。']
 ];
 
-function shoppingReference(name){
+function shoppingReference(name,photoKey){
   const match=shoppingMatches.find(([pattern])=>pattern.test(name));
   return {
-    // A photo in Drive wins; otherwise the stock Commons photo bundled with the site (souvenir-photos.json).
-    photo:match ? (trip.products[match[1]] || souvenirPhotos[match[1]]) : undefined,
+    // An item can name its photo (a key of 行程.json products) as its 6th field; otherwise a Drive photo wins over the stock Commons photo bundled with the site (souvenir-photos.json).
+    photo:(photoKey && trip.products[photoKey]) || (match ? (trip.products[match[1]] || souvenirPhotos[match[1]]) : undefined),
     note:match?.[2] || ''
   };
 }
