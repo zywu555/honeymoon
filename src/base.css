@@ -121,6 +121,8 @@ section{margin:0 0 2.6rem;scroll-margin-top:.65rem}
 details.check-card summary{cursor:pointer;min-height:44px}
 details.check-card summary .progress{float:right}
 .packing-label{margin:.95rem 0 .6rem}
+.prep-links{margin-top:.72rem}
+.prep-links-title{flex-basis:100%;margin:0;font-size:1rem}
 footer{padding:.85rem 0 1.4rem;border-top:var(--line);display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;flex-wrap:wrap;font-size:.88rem}
 footer .foot-links{display:flex;flex-wrap:wrap;gap:.75rem}
 .empty-noscript{padding:1rem}
