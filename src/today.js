@@ -84,7 +84,7 @@ const TP_TICKET_LAYOUT='cols';
 // B on phones: each column gets a share of the width by how long its labels are, so long hotel or show names get more room.
 const tpTextWidth=text=>[...String(text)].reduce((sum,ch)=>sum+(/[\u2e80-\uffff]/.test(ch)?1:.56),0);
 function tpColumnWeight(members){
-  const average=members.reduce((sum,t)=>sum+tpTextWidth(t.label)+tpTextWidth(t.leg)*.35,0)/members.length;
+  const average=members.reduce((sum,t)=>sum+tpTextWidth(tpTicketName(t))+tpTextWidth(t.leg)*.35,0)/members.length;
   return Math.min(Math.max(average,8),20).toFixed(1);
 }
 // B on phones: cards in all columns share the height of the tallest one, re-measured when the width changes.
@@ -108,11 +108,19 @@ function tpTicketLayout(){
   const wanted=new URLSearchParams(location.search).get('tickets');
   return wanted==='cols' || wanted==='stack'?wanted:TP_TICKET_LAYOUT;
 }
+// Ticket panel names: drop the 「住宿・」「退房・」 prefix and trim long stay names. Display only; the full name stays in the title attribute.
+function tpTicketName(ticket){
+  let name=ticket.label.replace(/^(住宿|退房)\s*[・·]\s*/,'');
+  if(ticket.kind==='住宿') name=name.split(/\s+[-–—]\s+|[,，(（]/)[0].replace(/\s+(B&B|Urban Stay)$/i,'').trim()||name;
+  return name;
+}
 function tpTicket(ticket){
   const node=anchor('',ticket.url,'tp-ticket',true);
   if(ticket.kind) node.dataset.kind=ticket.kind;
   const text=add('span',null,'tp-ticket-text');
-  text.append(add('strong',ticket.label));
+  const title=add('strong',tpTicketName(ticket));
+  title.title=ticket.label;
+  text.append(title);
   if(ticket.detail) text.append(add('span',ticket.detail,'tp-sub'));
   text.append(add('span','對應：'+ticket.leg,'tp-sub tp-leg'));
   node.append(text,add('span','↗','tp-go'));
@@ -362,6 +370,7 @@ function renderTodayPanel(index){
     item.done=item.ev && now!==null && cursor<now;
     const node=tpShell(list,'tp-'+index+'-'+position,item.type,tpIcon(item),item.ev?item.ev.time:item.time,item.ev?item.ev.text:item.title,tpMeta(item,date),item.expandable?tpBody(item,date):null);
     item.node=node;
+    if(item.ev && item.ev.toilet_note) node.querySelector('.tp-main').append(add('span','🚻 '+item.ev.toilet_note,'tp-toilet'));
     if(item.done) node.classList.add('is-done');
     if(!nextNode && now!==null && item.ev && item.expandable && cursor>=now) nextNode=node;
     nodes.push(node);
@@ -394,7 +403,9 @@ function renderTodayPanel(index){
         jumpButton.type='button';
         const legLine=add('span',null,'tp-sub');
         legLine.append(add('span','對應：','tp-leg-prefix'),t.leg);
-        jumpButton.append(add('strong',t.label),legLine);
+        const strong=add('strong',tpTicketName(t));
+        strong.title=t.label;
+        jumpButton.append(strong,legLine);
         jumpButton.addEventListener('click',()=>tpOpen(list,t.item.node,true,true));
         const open=anchor('',t.url,'tp-btn tp-strip-open',true);
         open.append(add('span','開啟','tp-open-word'),add('span','↗','tp-open-icon'));
