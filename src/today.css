@@ -121,6 +121,46 @@
 @media print{.tp-currency{background:none}}
 @media(prefers-reduced-motion:reduce){.tp-body,.is-open>.tp-body,.tp-chev{transition:none!important}}
 
+/* 🚇 今日交通時間 + 最晚出門 countdown */
+.tt{display:grid;gap:8px;margin:0 0 12px;padding:12px;border:1px solid #b9d4e8;border-radius:16px;background:#f3f9fd}
+.tt-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
+.tt-head h3{margin:0;font-size:18px;line-height:26px}
+.tt-sub{display:block;font-size:14px;line-height:20px;color:var(--tp-muted,#5d5470);overflow-wrap:anywhere}
+.tt-head .tt-sub{display:inline}
+.tt-dep{display:grid;gap:4px;padding:12px;border:2px solid #d9822b;border-radius:12px;background:#fff4e2}
+.tt-dep-title{font-size:16px;line-height:24px;overflow-wrap:anywhere;color:#7a3d00}
+.tt-leave{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:4px 0 0;font-weight:700}
+.tt-leave b{font-size:28px;line-height:34px;color:#b3261e;font-variant-numeric:tabular-nums}
+.tt-chain{margin:0;padding-left:20px;font-size:15px;line-height:22px}
+.tt-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin:4px 0 0;font-size:15px;line-height:22px}
+.tt-facts dt{font-weight:700;color:#7a3d00;white-space:nowrap}
+.tt-facts dd{margin:0;overflow-wrap:anywhere}
+.tt-last{display:grid;gap:0;margin:0;padding:8px 12px;border-radius:12px;background:#25324a;color:#fff}
+.tt-last-k{font-size:13px;line-height:18px;letter-spacing:.08em;opacity:.85}
+.tt-last strong{font-size:17px;line-height:25px;overflow-wrap:anywhere}
+.tt-notes{margin:0;padding-left:20px;font-size:15px;line-height:22px}
+.tt-notes li{overflow-wrap:anywhere}
+.tt-more{border:1px solid #c6dcec;border-radius:12px;background:#fffdf7}
+.tt-more summary{min-height:44px;display:flex;align-items:center;padding:8px 12px;font-weight:700;cursor:pointer}
+.tt-lines{list-style:none;margin:0;padding:0 12px 8px;display:grid;gap:8px}
+.tt-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding-top:8px;border-top:1px dashed #d9d2e7}
+.tt-line-name strong{display:block;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.tt-line-times{display:grid;justify-items:end;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;text-align:right;max-width:9.5em}
+.tt-line-times b{color:#b3261e}
+.tt-line-note{grid-column:1/-1}
+.tt-line.is-unconfirmed .tt-line-times{color:var(--tp-muted,#5d5470)}
+.tt-na{padding:0 12px 12px;margin:0}
+.tt-sources{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:0 12px 12px;margin:0}
+.tt-src-link{font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.tt-foot{margin:0;font-size:13px;line-height:18px;color:var(--tp-muted,#5d5470)}
+.tt-count{display:grid;gap:2px;margin:0 0 12px;padding:12px 16px;border-radius:16px;border:2px solid #8a74b8;background:#f3eefb;color:#2c2440}
+.tt-count-main{font-size:20px;line-height:28px;font-variant-numeric:tabular-nums}
+.tt-count-sub,.tt-count-backup{font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.tt-count[data-state=amber]{background:#fff1c5;border-color:#d9a300;color:#4b3b12}
+.tt-count[data-state=red]{background:#fde2e0;border-color:#b3261e;color:#7a1410}
+.tt-count[data-state=past]{background:#b3261e;border-color:#b3261e;color:#fff}
+.cover .tt-count{margin:8px 0 0;max-width:100%}
+@media print{.tt{break-inside:avoid;background:none}.tt-last{background:none;color:#000;border:1px solid #000}.tt-count{display:none}.tt-more summary{min-height:0}}
 /* 點對點一日總覽: one vertical timeline, stops as nodes and the way between them as connectors (src/p2p.js). */
 .p2p-switch{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border:1px solid #cdbfe2;border-radius:14px;background:#f3eefb;max-width:100%}
 .p2p-tab{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--tp-accent);font:inherit;font-size:16px;white-space:nowrap}
@@ -169,3 +209,9 @@
 /* 🚻 toilet_note under an event (today list and p2p view): small, muted, wraps at 320px */
 .tp-toilet{display:block;margin:3px 0 0;font-size:13px;line-height:18px;color:var(--tp-muted);overflow-wrap:anywhere}
 .p2p-sub.p2p-toilet{font-size:13px;line-height:18px}
+
+.tt-timetable{display:grid;gap:4px;margin-top:4px}
+.tt-timetable .tt-label{font-size:14px;line-height:20px;font-weight:700;color:#7a3d00}
+.tt-timetable ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tt-timetable li{min-height:32px;display:inline-flex;align-items:center;padding:2px 10px;border:1px solid #e3b98a;border-radius:999px;background:#fffdf7;font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
+.tt-timetable li.is-booked{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}

@@ -337,6 +337,8 @@ function renderTodayPanel(index){
   const date=day.date;
   const items=tpBuild(index);
   const panel=add('section',null,'tp');
+  const banner=ttBanner(date);
+  if(banner) panel.append(banner);
   const head=add('div',null,'tp-header');
   head.append(add('h2','今日行程'));
   const jump=add('button','餐廳必點・提醒 ↓','tp-btn tp-jump');
@@ -346,6 +348,8 @@ function renderTodayPanel(index){
   const p2pOn=P2P_PILOT.has(date) || new URLSearchParams(location.search).get('p2p')==='all';
   const currency=tpDayCurrency(index);
   if(currency) panel.append(add('p',currency,'tp-currency'));
+  const transit=ttBlock(index);
+  if(transit) panel.append(transit);
   if(day.note) panel.append(add('p',day.note,'tp-daynote'));
   const list=add('ol',null,'tp-list');
   const p2p=p2pOn?p2pView(index):null;
@@ -442,3 +446,109 @@ function tpOpen(list,node,open,scroll=false){
   if(open) body.removeAttribute('inert'); else body.setAttribute('inert','');
   if(open && scroll) node.scrollIntoView({block:'start',behavior:'smooth'});
 }
+
+// 🚇 今日交通時間 block and the 最晚出門 countdown. Data comes from 行程.json "transit" when it is there; until then the
+// copy bundled at build time (src/transit-fallback.json, public timetable facts only) is used and the block says so.
+const TT_FALLBACK=/*TRANSIT_FALLBACK*/null;
+const TT_ZONE='Europe/Vienna'; // Prague, Vienna and Budapest are all CET (UTC+1) in winter.
+const ttData=()=>trip.transit||TT_FALLBACK;
+const ttFromDrive=()=>Boolean(trip.transit);
+const ttToday=(now=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:TT_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+const TT_ICON={metro:'🚇',tram:'🚋',bus:'🚌',night:'🌙',ferry:'⛴️',train:'🚆'};
+function ttTarget(date,dep){ return Date.parse(date+'T'+dep.leaveBy+':00+01:00'); }
+function ttCountdownText(node,now=Date.now()){
+  const left=Math.ceil((Number(node.dataset.target)-now)/60000);
+  const state=left<=0?'past':left<=15?'red':left<=60?'amber':'ok';
+  node.dataset.state=state;
+  const main=node.querySelector('.tt-count-main');
+  if(left<=0) main.textContent='已過最晚出門時間';
+  else main.textContent='距離最晚出門還有 '+(left>=60?Math.floor(left/60)+' 小時 ':'')+(left%60)+' 分';
+  const later=node.querySelector('.tt-count-backup');
+  if(later) later.hidden=state!=='past';
+}
+function ttTick(){ for(const node of document.querySelectorAll('.tt-count')) ttCountdownText(node); }
+if(!window.ttTimer) window.ttTimer=setInterval(ttTick,20_000);
+function ttBanner(date){
+  const data=ttData();
+  const dep=data?.days?.[date]?.departure;
+  if(!dep || ttToday()!==date) return null;
+  const node=add('div',null,'tt-count');
+  node.setAttribute('role','status');
+  node.dataset.target=String(ttTarget(date,dep));
+  node.append(add('strong',null,'tt-count-main'),
+    add('span',dep.label+' '+dep.time+' · '+dep.station+' · 最晚 '+dep.leaveBy+' 出門（當地時間）','tt-count-sub'));
+  // Only a day with its own timetable (1/1 CAT) offers later departures; other days show no missed-train option.
+  const later=(dep.timetable||[]).filter(t=>t.time>dep.time).map(t=>t.time);
+  if(later.length) node.append(add('span','之後的班次：'+later.join('・'),'tt-count-backup'));
+  ttCountdownText(node);
+  return node;
+}
+function ttHome(){
+  const actions=document.querySelector('#cover .cover-actions');
+  if(!actions) return;
+  document.querySelector('#cover .tt-count')?.remove();
+  const banner=ttBanner(ttToday());
+  if(banner) actions.after(banner);
+}
+function ttLine(line){
+  const row=add('li',null,'tt-line'+(line.unconfirmed?' is-unconfirmed':''));
+  const name=add('span',null,'tt-line-name');
+  name.append(add('strong',(TT_ICON[line.mode]||'🚏')+' '+line.line),add('span',line.station,'tt-sub'));
+  const times=add('span',null,'tt-line-times');
+  times.append(add('span','首 '+line.first),add('b','末 '+line.last));
+  row.append(name,times);
+  if(line.note) row.append(add('span',line.note,'tt-sub tt-line-note'));
+  return row;
+}
+function ttBlock(index){
+  const data=ttData();
+  const date=trip.days[index].date;
+  const day=data?.days?.[date];
+  if(!day) return null;
+  const box=add('section',null,'tt');
+  box.setAttribute('aria-label','今日交通時間');
+  const head=add('div',null,'tt-head');
+  head.append(add('h3','🚇 今日交通時間'),add('span','查核 '+data.checked.slice(5).replace('-','/'),'tt-sub'));
+  box.append(head);
+  const dep=day.departure;
+  if(dep){
+    const card=add('div',null,'tt-dep');
+    card.append(add('strong','⚠️ 今天要搭 '+dep.label+' '+dep.time,'tt-dep-title'),add('span',dep.station,'tt-sub'));
+    const leave=add('p',null,'tt-leave');
+    leave.append(add('span','最晚出門'),add('b',dep.leaveBy),add('span','當地時間','tt-sub'));
+    card.append(leave);
+    if(dep.chain) { const ol=add('ol',null,'tt-chain'); for(const step of dep.chain) ol.append(add('li',step)); card.append(ol); }
+    const facts=add('dl',null,'tt-facts');
+    facts.append(add('dt','出示'),add('dd',dep.ticket));
+    card.append(facts);
+    if(dep.timetable?.length){
+      const tt=add('div',null,'tt-timetable');
+      tt.append(add('span',dep.timetableLabel||'發車時刻','tt-label'));
+      const ul=add('ul');
+      for(const t of dep.timetable) ul.append(add('li',t.time+(t.booked?'（預定）':''),t.booked?'is-booked':undefined));
+      tt.append(ul);
+      card.append(tt);
+    }
+    box.append(card);
+  }
+  if(day.tonight){
+    const last=add('p',null,'tt-last');
+    last.append(add('span','今晚末班','tt-last-k'),add('strong',day.tonight));
+    box.append(last);
+  }
+  if(day.notes?.length){ const ul=add('ul',null,'tt-notes'); for(const n of day.notes) ul.append(add('li',n)); box.append(ul); }
+  for(const key of day.cities||[]){
+    const city=data.cities[key];
+    if(!city) continue;
+    const more=add('details',null,'tt-more');
+    more.append(add('summary',city.name+(city.lines.length?' · 各線首末班':' · 交通')));
+    if(city.notApplicable) more.append(add('p',city.notApplicable,'tt-sub tt-na'));
+    if(city.lines.length){ const ul=add('ul',null,'tt-lines'); for(const line of city.lines) ul.append(ttLine(line)); more.append(ul); }
+    const srcs=[...new Set(city.lines.map(l=>l.source).filter(Boolean))];
+    if(srcs.length){ const p=add('p',null,'tt-sources'); p.append(add('span','來源：','tt-sub')); srcs.forEach((u,i)=>p.append(anchor('官方 '+(i+1)+' ↗',u,'tt-src-link',true))); more.append(p); }
+    box.append(more);
+  }
+  box.append(add('p',(ttFromDrive()?'':'預覽資料：網站內建，還沒寫進雲端行程。')+'「未確認」的請以站牌為準。','tt-foot'));
+  return box;
+}
+addEventListener('beforeprint',()=>{ for(const d of document.querySelectorAll('.tt-more')) d.open=true; });

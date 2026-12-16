@@ -25,11 +25,14 @@ const souvenirFiles=await Promise.all(Object.entries(souvenirList).map(async([ke
   return {key,photo,data,url:'souvenirs/'+key+'-'+hash(data)+'.webp'};
 }));
 const souvenirPhotos=Object.fromEntries(souvenirFiles.map(({key,photo,url})=>[key,{...photo,data:url}]));
+// 今日交通時間 reads trip.transit from 行程.json. For a local preview only, TRANSIT_PREVIEW=/path/to/transit-data.json
+// bundles that file as a stand-in; the published build never carries it, so the public repo holds no itinerary data.
+const transitFallback=process.env.TRANSIT_PREVIEW?await readFile(process.env.TRANSIT_PREVIEW,'utf8'):'null';
 const scripts=[
   await text('src/config.js'),
   await text('src/google-drive.js'),
   await text('src/offline.js'),
-  'function startTrip(trip){\nconst souvenirPhotos='+JSON.stringify(souvenirPhotos)+';\n'+await text('src/products.js')+'\n'+await text('src/dish-photos.js')+'\n'+await text('src/today.js')+'\n'+await text('src/p2p.js')+'\n'+await text('src/app.js')+'\n'+await text('src/tips.js')+'\n'+await text('src/stays.js')+'\n}',
+  'function startTrip(trip){\nconst souvenirPhotos='+JSON.stringify(souvenirPhotos)+';\n'+await text('src/products.js')+'\n'+await text('src/dish-photos.js')+'\n'+(await text('src/today.js')).replace('/*TRANSIT_FALLBACK*/null',()=>JSON.stringify(JSON.parse(transitFallback)))+'\n'+await text('src/p2p.js')+'\n'+await text('src/app.js')+'\n'+await text('src/tips.js')+'\n'+await text('src/stays.js')+'\n}',
   await text('src/loader.js'),
 ].join('\n');
 const [weddingMarkup,fontLicense,tipsMarkup]=await Promise.all(['src/wedding.svg','assets/fonts/OFL.txt','src/tips.html'].map(text));
