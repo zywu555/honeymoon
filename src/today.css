@@ -207,7 +207,10 @@
 @media(prefers-reduced-motion:reduce){.p2p-tab{transition:none}}
 
 /* 🚻 toilet_note under an event (today list and p2p view): small, muted, wraps at 320px */
-.tp-toilet{display:block;margin:3px 0 0;font-size:13px;line-height:18px;color:var(--tp-muted);overflow-wrap:anywhere}
+.tp-toilet{display:block;margin:-6px 0 0;padding:0 12px 10px 68px;font-size:13px;line-height:18px;color:var(--tp-muted);overflow-wrap:anywhere}
+/* 📍 Google 地圖 after the toilet note: pill link, 32px tall so it is easy to tap on a phone */
+.toilet-map{display:inline-flex;align-items:center;min-height:32px;margin:4px 0 0;padding:0 10px;border:1px solid currentColor;border-radius:16px;font-size:13px;line-height:1;color:var(--tp-accent,#1a73e8);text-decoration:none;white-space:nowrap}
+.toilet-map:active{opacity:.6}
 .p2p-sub.p2p-toilet{font-size:13px;line-height:18px}
 
 .tt-timetable{display:grid;gap:4px;margin-top:4px}
