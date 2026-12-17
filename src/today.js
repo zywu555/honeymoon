@@ -370,7 +370,8 @@ function renderTodayPanel(index){
     item.done=item.ev && now!==null && cursor<now;
     const node=tpShell(list,'tp-'+index+'-'+position,item.type,tpIcon(item),item.ev?item.ev.time:item.time,item.ev?item.ev.text:item.title,tpMeta(item,date),item.expandable?tpBody(item,date):null);
     item.node=node;
-    if(item.ev && item.ev.toilet_note) node.querySelector('.tp-main').append(add('span','🚻 '+item.ev.toilet_note,'tp-toilet'));
+    // Below the head, not inside it: the head is a <button> on expandable items and a link can't sit in a button.
+    if(item.ev && item.ev.toilet_note) node.querySelector('.tp-head').after(toiletLine(item.ev,'p','tp-toilet'));
     if(item.done) node.classList.add('is-done');
     if(!nextNode && now!==null && item.ev && item.expandable && cursor>=now) nextNode=node;
     nodes.push(node);
